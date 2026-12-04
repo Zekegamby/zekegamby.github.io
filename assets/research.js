@@ -8,6 +8,7 @@
     const sync = () => {
       play.textContent = film.paused ? 'Play' : 'Pause';
       play.setAttribute('aria-label', film.paused ? 'Play film' : 'Pause film');
+      if (!sound) return;
       sound.textContent = film.muted ? 'Sound off' : 'Sound on';
       sound.setAttribute('aria-label', film.muted ? 'Turn sound on' : 'Turn sound off');
     };
@@ -15,7 +16,7 @@
     film.muted = true;
     if (reduced.matches) { film.autoplay = false; film.pause(); } else start();
     play.addEventListener('click', () => { manualPause = !film.paused; film.paused ? start() : film.pause(); });
-    sound.addEventListener('click', () => { film.muted = !film.muted; sync(); });
+    sound?.addEventListener('click', () => { film.muted = !film.muted; sync(); });
     ['play','pause','volumechange'].forEach(event => film.addEventListener(event, sync));
     new IntersectionObserver(entries => {
       if (entries[0].isIntersecting && !manualPause && !document.hidden) start();
