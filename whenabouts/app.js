@@ -377,7 +377,7 @@ function labels(m, feats) {
   m.on('moveend resize', draw); draw();
 }
 function worldMap(el, hard) {
-  const m = L.map(el, { zoomControl: false, attributionControl: false, minZoom: 0, maxZoom: 9, zoomSnap: .25, worldCopyJump: false, maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: .8, preferCanvas: true });
+  const m = L.map(el, { zoomControl: false, attributionControl: false, minZoom: 0, maxZoom: 7, zoomSnap: .25, worldCopyJump: false, maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: .8, preferCanvas: true });
   maps.push(m); m.setView([20, 10], innerWidth < 860 ? .75 : 1.25);
   m.createPane('names').style.cssText = 'z-index:450;pointer-events:none';
   const load = (n = 0) => shapes(hard ? 'land' : 'countries').then(fs => {
