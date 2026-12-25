@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const BROKERS = store('wb-brokers') || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://public.cloud.shiftr.io:443', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
-const BASE = 'whenabouts-zg/v1/', Y0 = 1900, Y1 = new Date().getFullYear();
+const BASE = 'whenabouts-zg/v1/', RUSH = 15, Y0 = 1900, Y1 = new Date().getFullYear();
 const TEAMS = [['Red', '#d92b1f'], ['Blue', '#1f63d6'], ['Green', '#1d8a4a'], ['Purple', '#7b3fc4'], ['Orange', '#e8730c'], ['Pink', '#e0489b']];
 const COLORS = ['#d92b1f', '#1f63d6', '#1d8a4a', '#7b3fc4', '#e8730c', '#e0489b', '#0d8f98', '#8a5a2b', '#5c6b00', '#444'];
 const app = document.getElementById('app');
@@ -114,6 +114,7 @@ function takeGuess(p, m) {
   if (H.phase !== 'guess' || m.round !== H.round || m.pid !== H.photo.pid || H.g[p.id] || p.out || p.tv) return push();
   const y = Math.max(Y0, Math.min(Y1, m.y | 0)), ok = Number.isFinite(m.lat) && Number.isFinite(m.lon) && Math.abs(m.lat) <= 90 && Math.abs(m.lon) <= 180;
   H.g[p.id] = { y, lat: ok ? m.lat : null, lon: ok ? m.lon : null, at: Date.now() };
+  if (!+H.set.time && !H.end && alive().some(q => !H.g[q.id])) H.end = Date.now() + RUSH * 1000;   // no limit: the first guess starts the clock for the rest
   push();
 }
 function pickPhotos(n) {
@@ -270,6 +271,7 @@ const color = p => S.set.mode === 'teams' ? TEAMS[p.team % 6][1] : COLORS[Math.m
 function gotState() {
   if (S.phase === 'guess') {
     const k = S.round + ':' + S.photo.pid, d = S.left == null ? 0 : Date.now() + S.left;
+    if (k === deadKey && !deadline && d) { const f = S.players.find(p => p.done); if (f && f.id !== me.id && playing()) toast(`${f.name} locked in. ${RUSH} seconds left!`); }
     if (k !== deadKey || Math.abs(d - deadline) > 1500 || !d) { deadline = d; deadKey = k; }
   }
   if (S.next && okImg(S.next)) { new Image().src = S.next; }
@@ -304,6 +306,7 @@ function drawJoining() {
 function seg(label, key, opts, hint) {
   return h('.opt', null, h('b', null, label), h('.seg', { role: 'group', 'aria-label': label }, opts.map(([v, t]) => h('button', { type: 'button', 'data-k': key + v, 'aria-pressed': String(H.set[key] === v), onclick: () => { H.set[key] = v; if (key === 'teams' || v === 'teams') H.players.forEach((p, i) => p.team = i % H.set.teams); push(); } }, t))), hint && h('p.hint', null, hint));
 }
+const NOLIM = `Once the first person locks in, everyone else has ${RUSH} seconds.`;
 const MODE = { ffa: 'Everyone plays for themselves. Highest total wins.', teams: 'Any number per team. Uneven teams are fine.', royale: 'The lowest score is knocked out each round until one player is left. Big groups lose a few at a time.', solo: 'A set number of photos. Beat your best score.', survival: 'Beat a target score to stay in. It starts at 2,500 and rises 500 a round.' };
 function drawLobby() {
   shapes('countries').catch(() => {}); if (S.set.hard) shapes('land').catch(() => {});
@@ -319,8 +322,8 @@ function drawLobby() {
     st.mode === 'teams' && seg('Team score', 'best', [[false, 'Average'], [true, 'Best guess']]),
     seg('Map', 'hard', [[false, 'Normal'], [true, 'Hard']], st.hard ? 'Blank map: coastlines only. No names, no borders.' : 'Countries and cities are labelled.'),
     !['royale', 'survival'].includes(st.mode) && seg('Photos', 'rounds', [3, 5, 10, 15].map(n => [n, n])),
-    seg('Time per photo', 'time', [[30, '30 s'], [60, '1 min'], [90, '90 s'], [180, '3 min'], [0, 'No limit']])));
-  else kids.push(h('section.panel', null, h('h2', null, { ffa: 'Free for all', teams: 'Teams', royale: 'Battle royale' }[st.mode]), h('p', null, MODE[st.mode]), h('p.hint', { style: 'margin-top:8px' }, (st.hard ? 'Hard map' : 'Normal map') + ' · ' + (+st.time ? st.time + ' seconds a photo' : 'no time limit'))));
+    seg('Time per photo', 'time', [[30, '30 s'], [60, '1 min'], [90, '90 s'], [180, '3 min'], [0, 'No limit']], !+st.time && !S.solo && NOLIM)));
+  else kids.push(h('section.panel', null, h('h2', null, { ffa: 'Free for all', teams: 'Teams', royale: 'Battle royale' }[st.mode]), h('p', null, MODE[st.mode]), h('p.hint', { style: 'margin-top:8px' }, (st.hard ? 'Hard map' : 'Normal map') + ' · ' + (+st.time ? st.time + ' seconds a photo' : 'no time limit. ' + NOLIM))));
   if (!S.solo) {
     const ps = S.players.filter(p => !p.tv), list = st.mode !== 'teams'
       ? h('ul.who', null, ps.map(p => h('li', { cls: (p.on ? '' : 'off ') + (p.id === me.id ? 'me' : '') }, p.name)))
