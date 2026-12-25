@@ -11,8 +11,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;to
 .home{display:grid;gap:26px;align-content:center;min-height:100dvh}
 .home h1{font-size:clamp(46px,14vw,104px);font-stretch:78%;font-weight:900;line-height:.9;letter-spacing:-.02em}
 .home .lead{font-size:19px;max-width:32ch;margin-top:12px}
-.slides{position:relative;height:clamp(190px,46vw,330px)}
-.slide{position:absolute;background:#f7f1e3;padding:26px 20px;border-radius:8px;box-shadow:0 10px 0 -4px #0002,0 16px 30px #5a300033;width:min(62%,360px);aspect-ratio:1.18}
+.slides{position:relative;height:clamp(230px,62vw,370px)}
+.slide{position:absolute;background:#f7f1e3;padding:26px 20px;border-radius:8px;box-shadow:0 10px 0 -4px #0002,0 16px 30px #5a300033;width:min(62%,350px);aspect-ratio:1.18}
 .slide i{display:block;width:100%;height:100%;border-radius:4px;background:#3b2a20 center/cover;box-shadow:inset 0 0 0 2px #0005}
 .slide:nth-child(1){left:2%;top:4%;rotate:-6deg}.slide:nth-child(2){right:2%;top:12%;rotate:5deg}
 .stack{display:grid;gap:12px}.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}

@@ -2,7 +2,7 @@
    Messages travel over free public MQTT relays, so there is no server to run. */
 (() => {
 'use strict';
-const BROKERS = store('wb-brokers') || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS = store('wb-brokers') || ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://public.cloud.shiftr.io:443', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const BASE = 'whenabouts-zg/v1/', Y0 = 1900, Y1 = new Date().getFullYear();
 const TEAMS = [['Red', '#d92b1f'], ['Blue', '#1f63d6'], ['Green', '#1d8a4a'], ['Purple', '#7b3fc4'], ['Orange', '#e8730c'], ['Pink', '#e0489b']];
 const COLORS = ['#d92b1f', '#1f63d6', '#1d8a4a', '#7b3fc4', '#e8730c', '#e0489b', '#0d8f98', '#8a5a2b', '#5c6b00', '#444'];
@@ -42,9 +42,9 @@ const placePts = d => Math.round(5000 * Math.exp(-Math.max(0, d - 25) / 2000)); 
 const net = {
   clients: [], up: 0,
   start(sub, onMsg, onUp) {
-    this.stop();
+    this.stop(); this.at = Date.now();
     this.clients = BROKERS.map(url => {
-      const c = mqtt.connect(url, { clientId: 'wb' + Math.random().toString(16).slice(2, 12), keepalive: 30, reconnectPeriod: 2500, connectTimeout: 9000, clean: true });
+      const c = mqtt.connect(url, { clientId: 'wb' + Math.random().toString(16).slice(2, 12), keepalive: 30, reconnectPeriod: 2500, connectTimeout: 9000, clean: true, ...(url.includes('shiftr') ? { username: 'public', password: 'public' } : {}) });
       c.on('connect', () => { c.subscribe(sub); this.count(); onUp && onUp(); });
       c.on('close', () => this.count()); c.on('error', () => {});
       c.on('message', (t, p) => { if (p.length > 60000) return; let m; try { m = JSON.parse(p.toString()); } catch (e) { return; } if (m && typeof m === 'object') onMsg(m); });
@@ -296,7 +296,7 @@ function drawHome() {
       h('button.btn.soft', { id: 'solo', onclick: () => { myName = name.value.trim(); store('wb-name', myName); hostNew(true); } }, 'Play solo'))));
 }
 function drawJoining() {
-  if (ui.joining) { ui.joining.textContent = net.up ? 'Looking for room ' + me.room + '. If this takes more than a few seconds, check the code and that the host still has the game open.' : 'Connecting…'; return; }
+  if (ui.joining) { ui.joining.textContent = net.up ? 'Looking for room ' + me.room + '. If this takes more than a few seconds, check the code and that the host still has the game open.' : netSlow() ? NONET : 'Connecting…'; return; }
   show(h('main.page.stack', null, h('h1.big', null, 'Joining…'), ui.joining = h('p', null, 'Connecting…'), h('button.btn.soft', { onclick: leave }, 'Back')));
   const j = app.querySelector('p'); ui.joining = j;
 }
@@ -309,7 +309,7 @@ function drawLobby() {
   if (!S.solo) {
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
     kids.push(h('section.panel.wide', null, h('.room', null, h('img', { src: qr.createDataURL(6, 8), alt: 'QR code to join this room' }), h('div', null, h('p.hint', null, 'Room code'), h('p.big', null, S.code), h('p.hint', null, 'Scan, or open ' + location.host + location.pathname.replace(/\/(index\.html)?$/, '')),
-      h('button.btn.sm.alt', { style: 'margin-top:10px', onclick: async () => { try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'Whenabouts', url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch (e) {} } }, 'Send the link')), ui.net = h('p.hint', { style: 'width:100%' }))));
+      h('button.btn.sm.alt', { style: 'margin-top:10px', onclick: async () => { try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: 'Whenabouts', url }); else { await navigator.clipboard.writeText(url); toast('Link copied'); } } catch (e) {} } }, 'Send the link')), h('p.hint', { id: 'net', style: 'width:100%' }))));
   }
   if (host) kids.push(h('section.panel', null, h('h2', null, S.solo ? 'Solo game' : 'Game'),
     seg('Mode', 'mode', S.solo ? [['solo', 'Classic'], ['survival', 'Survival']] : [['ffa', 'Free for all'], ['teams', 'Teams'], ['royale', 'Battle royale']], MODE[st.mode]),
@@ -331,7 +331,9 @@ function drawLobby() {
   kids.push(h('.stack.wide', null, host ? h('button.btn', { id: 'start', onclick: hostStart }, 'Start') : h('p.wait', null, 'Waiting for the host to start.'), h('button.btn.soft', { onclick: leave }, 'Leave')));
   const y = scrollY; show(h('main.page.lobby', null, kids)); scrollTo(0, y); drawNet();
 }
-function drawNet() { if (ui.net) ui.net.textContent = net.up ? 'Connected. The host’s screen has to stay open during the game.' : 'Connecting…'; }
+function drawNet() { const e = document.getElementById('net'); if (e) e.textContent = net.up ? `Connected (${net.up} of ${BROKERS.length} relays). The host’s screen has to stay open during the game.` : netSlow() ? NONET : 'Connecting…'; }
+const NONET = 'Can’t connect from this network yet. Try turning off any VPN, or switch between Wi-Fi and mobile data.', netSlow = () => net.at && Date.now() - net.at > 12000;
+setInterval(drawNet, 3000);
 document.addEventListener('net', drawNet);
 
 /* maps */
