@@ -10,6 +10,7 @@ The homepage features a 17-second silent Again Robotics hand film (“From simul
 - `motion-lab.html`: restored V14R3 wrist-assisted box-tracking study; no camera access or camera experiment links.
 - `portfolio.html`: secondary past-work index, linked from the homepage navigation and footer.
 - `project1.html`, `idle-motion.html`, `ball-grabber.html`, `wearable-products.html`, `order-in-chaos.html`: restored earlier case studies, with navigation back to the portfolio and current research.
+- `whenabouts/`: Whenabouts, a multiplayer photo guessing game (place and year). Not linked from the portfolio. Photos come from Wikimedia Commons at play time; rooms use public MQTT relays.
 - `camera-motion-lab.html`: redirect to the research homepage.
 - LinkedIn: https://www.linkedin.com/in/zeke-gamby-300028306/
 
