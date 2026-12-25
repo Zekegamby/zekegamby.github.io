@@ -293,7 +293,8 @@ function drawHome() {
     h('.slides', { 'aria-hidden': 'true' }, pic('Mulberry_Street_NYC_c1900_LOC_3g04637u_edit.jpg'), pic('Fremont_Street_1952.JPG')),
     h('.stack', null, h('label.lab', null, 'Your name', name), form,
       h('button.btn', { cls: invited ? 'soft' : '', id: 'host', onclick: () => { if (need()) hostNew(false); } }, 'Start a group game'),
-      h('button.btn.soft', { id: 'solo', onclick: () => { myName = name.value.trim(); store('wb-name', myName); hostNew(true); } }, 'Play solo'))));
+      h('button.btn.soft', { id: 'solo', onclick: () => { myName = name.value.trim(); store('wb-name', myName); hostNew(true); } }, 'Play solo'),
+      h('p.hint', { style: 'font-size:13px' }, 'Photos from Wikimedia Commons. City names from ', h('a', { href: 'https://www.geonames.org', target: '_blank', rel: 'noopener', style: 'color:inherit' }, 'GeoNames'), ' (CC BY 4.0).'))));
 }
 function drawJoining() {
   if (ui.joining) { ui.joining.textContent = net.up ? 'Looking for room ' + me.room + '. If this takes more than a few seconds, check the code and that the host still has the game open.' : netSlow() ? NONET : 'Connecting…'; return; }
@@ -305,6 +306,7 @@ function seg(label, key, opts, hint) {
 }
 const MODE = { ffa: 'Everyone plays for themselves. Highest total wins.', teams: 'Any number per team. Uneven teams are fine.', royale: 'The lowest score is knocked out each round until one player is left. Big groups lose a few at a time.', solo: 'A set number of photos. Beat your best score.', survival: 'Beat a target score to stay in. It starts at 2,500 and rises 500 a round.' };
 function drawLobby() {
+  shapes('countries').catch(() => {}); if (S.set.hard) shapes('land').catch(() => {});
   const host = role === 'host', st = S.set, url = location.origin + location.pathname + '#' + S.code, kids = [];
   if (!S.solo) {
     const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
@@ -337,30 +339,53 @@ setInterval(drawNet, 3000);
 document.addEventListener('net', drawNet);
 
 /* maps */
-let landP; const land = () => landP ||= fetch('vendor/land-50m.json').then(r => r.json()).then(t => {
+const topo = {}; const shapes = kind => topo[kind] ||= fetch(`vendor/${kind}-50m.json`).then(r => r.json()).then(t => {
   // coastlines that cross the date line are unrolled and drawn on both edges of the map
-  const out = [], f = topojson.feature(t, t.objects.land), geo = (f.features || [f]).map(x => x.geometry || x);
-  for (const g of geo) for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
+  const f = topojson.feature(t, t.objects[kind]);
+  return (f.features || [f]).filter(x => x.geometry).map(ft => { const g = ft.geometry, out = []; let best = 0, at = null;
+  for (const poly of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) {
     let crossed = false;
     const rings = poly.map(ring => {
       let o = 0; const q = ring.map((c, i) => { if (i) { const d = c[0] - ring[i - 1][0]; if (d > 180) o -= 360; else if (d < -180) o += 360; } if (o) crossed = true; return [c[0] + o, c[1]]; });
       const a = q[0], z = q[q.length - 1]; if (Math.abs(z[0] - a[0]) > 300) q.push([z[0], -89], [a[0], -89], a.slice());
       return q;
     });
+    let A = 0, cx = 0, cy = 0; const q = rings[0]; for (let i = 0; i < q.length - 1; i++) { const k = q[i][0] * q[i + 1][1] - q[i + 1][0] * q[i][1]; A += k; cx += (q[i][0] + q[i + 1][0]) * k; cy += (q[i][1] + q[i + 1][1]) * k; }
+    if (Math.abs(A) > best) { best = Math.abs(A); at = [cy / (3 * A), cx / (3 * A)]; }
     for (const s of crossed ? [-360, 0, 360] : [0]) out.push(rings.map(q => q.map(c => [c[0] + s, c[1]])));
   }
-  return { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: out } };
-});
+  return { type: 'Feature', properties: { name: ft.properties?.name || '', size: best, at }, geometry: { type: 'MultiPolygon', coordinates: out } }; });
+}).catch(e => { delete topo[kind]; throw e; });
+/* labels: most important first, skipping any that would overlap */
+function labels(m, feats) {
+  const lands = feats.filter(f => f.properties.at && f.properties.name !== 'Antarctica').map(f => ({ t: f.properties.name.replace('United States of America', 'United States'), ll: f.properties.at, size: f.properties.size })).sort((a, b) => b.size - a.size);
+  const group = L.layerGroup().addTo(m);
+  const draw = () => {
+    const z = m.getZoom(), sz = m.getSize(), boxes = [], out = [];
+    const put = (t, ll, cls, px, dy) => {
+      const p = m.latLngToContainerPoint(ll), w = t.length * px * .56 + 10, b = [p.x - w / 2, p.y - px * .7 + dy, p.x + w / 2, p.y + px * .7 + dy];
+      if (b[0] < 2 || b[1] < 2 || b[2] > sz.x - 2 || b[3] > sz.y - 2 || boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return;
+      boxes.push(b); out.push([t, ll, cls]);
+    };
+    const px = z < 3 ? 12 : 14, k = 2 ** z;
+    for (const c of lands) if (Math.sqrt(c.size) * k > 38) put(c.t, c.ll, 'cn', px, 0);
+    const n = z < 2.5 ? 0 : z < 3.5 ? 45 : z < 4.5 ? 160 : z < 5.5 ? 420 : CITIES.length;
+    for (let i = 0; i < n && i < CITIES.length && out.length < 110; i++) { const c = CITIES[i]; put(c[0], [c[1], c[2]], 'ct', 12, 9); }
+    group.clearLayers();
+    for (const [t, ll, cls] of out) { const e = document.createElement('span'); e.textContent = t; L.marker(ll, { interactive: false, keyboard: false, pane: 'names', icon: L.divIcon({ className: 'lbl ' + cls, html: e, iconSize: [0, 0] }) }).addTo(group); }
+  };
+  m.on('moveend resize', draw); draw();
+}
 function worldMap(el, hard) {
-  const m = L.map(el, { zoomControl: false, attributionControl: false, minZoom: 0, maxZoom: hard ? 9 : 12, zoomSnap: .25, worldCopyJump: false, maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: .8, preferCanvas: true });
+  const m = L.map(el, { zoomControl: false, attributionControl: false, minZoom: 0, maxZoom: 9, zoomSnap: .25, worldCopyJump: false, maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: .8, preferCanvas: true });
   maps.push(m); m.setView([20, 10], innerWidth < 860 ? .75 : 1.25);
-  const blank = () => land().then(g => { if (maps.includes(m)) L.geoJSON(g, { interactive: false, style: { stroke: false, fillColor: '#f0e6cf', fillOpacity: 1 } }).addTo(m); });
-  if (hard) blank();
-  else {
-    let bad = 0; const t = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { subdomains: 'abcd', noWrap: true, maxZoom: 12 }).addTo(m);
-    t.on('tileerror', () => { if (++bad === 4) blank(); });
-    L.control.attribution({ prefix: false, position: 'bottomleft' }).addAttribution('© OpenStreetMap © CARTO').addTo(m);
-  }
+  m.createPane('names').style.cssText = 'z-index:450;pointer-events:none';
+  const load = (n = 0) => shapes(hard ? 'land' : 'countries').then(fs => {
+    if (!maps.includes(m)) return;
+    L.geoJSON({ type: 'FeatureCollection', features: fs }, { interactive: false, smoothFactor: 1.2, style: hard ? { stroke: false, fillColor: '#f0e6cf', fillOpacity: 1 } : { color: '#b39a6c', weight: 1, fillColor: '#f0e6cf', fillOpacity: 1 } }).addTo(m);
+    if (!hard) labels(m, fs);
+  }).catch(() => { if (n < 4) setTimeout(() => load(n + 1), 1500); else toast('The map did not load. Check the internet.'); });
+  load();
   setTimeout(() => m.invalidateSize(), 60); return m;
 }
 const dot = (c, s = 22) => L.divIcon({ className: '', html: `<div class="pin" style="--c:${c};width:${s}px;height:${s}px"></div>`, iconSize: [s, s] });
