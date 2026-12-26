@@ -238,7 +238,7 @@ function render(){
  const zones=isl=='B'?['BE','BW']:[isl],fresh=dkey(now)-dkey(issued()+3600)<=1,al=[];if(fresh)for(const z of zones)for(const[d,l]of Object.entries(nws[z]?.al||{}))al.push(`High Surf ${l=='WARNING'?'Warning':'Advisory'}: ${SH[d].toLowerCase()} shores${z=='BE'?' (windward side)':z=='BW'?' (Kona side)':''}`);
  $('warn').classList.toggle('hide',!al.length);$('warnt').textContent=al.join('. ')+'.';
  $('nws').innerHTML=zones.map(z=>{const q=nws[z];if(!q||!Object.keys(q.rows).length)return'<p>Forecast not available.</p>';const n=Math.max(...Object.values(q.rows).map(x=>x.length));return(zones.length>1?`<p style="margin:8px 0 0"><b>${z=='BE'?'Hilo side':'Kona side'}</b></p>`:'')+`<table><thead><tr><th>Shore</th>${['Day 1 AM','PM','Day 2 AM','PM'].slice(4-n>0?4-n:0).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${Object.entries(q.rows).map(([d,a])=>`<tr><td>${SH[d]}</td>${a.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}).join('')+`<p class="dim" style="margin:8px 0 0">Face heights in feet, issued ${esc(nws.at)}. Forecasters write these for the whole shoreline, so they are a good check on the numbers above.</p>`;
- const last=T[T.length-1];$('src').textContent=live?`Live. Updated ${hst(now,{hour:'numeric',minute:'2-digit'})} Hawaii time.`:now>last?'This saved forecast has expired. Open the live version for current numbers.':'Saved forecast from Saturday, December 26, 2026. This copy cannot load live data, so it covers December 26 to 30, with wind for the first two days only.';
+ const last=T[T.length-1];$('src').textContent=live?`Live. Wave forecast loaded ${hst(wat/1e3,{hour:'numeric',minute:'2-digit'})} Hawaii time.`:wfail?`The live wave forecast isn't loading, so these wave heights are from ${now>last?'an expired forecast and should not be used':'the December 26, 2026 saved forecast'}. Trying again.`:now>last?'This saved forecast has expired. Open the live version for current numbers.':'Saved forecast from Saturday, December 26, 2026. This copy cannot load live data, so it covers December 26 to 30, with wind for the first two days only.';
  $('ls').innerHTML=S.map(x=>`<option value="${x.id}"${x.id==sel?' selected':''}>${esc(x.n)}</option>`).join('');
  $('ll').innerHTML=logs.length?logs.slice(-5).reverse().map(l=>`<div>${esc(SP.find(q=>q.id==l.s)?.n||'')}: you saw ${esc(l.o)} ft, app said ${l.p.toFixed(1)} ft <button data-x="${esc(l.t)}" style="background:none;border:0;text-decoration:underline">Remove</button></div>`).join(''):'';
  cams()}
@@ -268,13 +268,17 @@ function proof(){$('b1').innerHTML=[['Guessing yesterday\'s height again',1.95],
 // ---------- live data ----------
 const J=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
 const near=()=>{const n=Date.now()/1e3;let b=0;T.forEach((x,i)=>{if(Math.abs(x-n)<Math.abs(T[b]-n))b=i});return b};
-async function loadWaves(){const la=N.map(n=>n[0]).join(),lo=N.map(n=>n[1]).join(),V=['swell_wave','secondary_swell_wave','wind_wave'],base=`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&length_unit=imperial&timeformat=unixtime&cell_selection=sea`;
+let wfail=0,wat=0;
+function useWaves(w){T=w.t;D=w.d;live=true;wat=w.at;ti=near();sel=null;render()}
+async function loadWaves(){const saved=get('sc_waves',null);if(saved&&saved.v==1&&Date.now()-saved.at<72e5&&saved.t[saved.t.length-1]*1e3>Date.now()){useWaves(saved);if(Date.now()-saved.at<36e5){loadBuoys().catch(()=>{});return}}
+ try{await fetchWaves()}catch(e){if(!live&&saved&&saved.v==1&&saved.t[saved.t.length-1]*1e3>Date.now())useWaves(saved);if(!live){wfail++;render()}if(wfail<5)setTimeout(()=>loadWaves().catch(()=>{}),2e4*Math.max(1,wfail))}}
+async function fetchWaves(){const la=N.map(n=>n[0]).join(),lo=N.map(n=>n[1]).join(),V=['swell_wave','secondary_swell_wave','wind_wave'],base=`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&length_unit=imperial&timeformat=unixtime&cell_selection=sea`;
  const r=await J(base+'&models=ncep_gfswave016&forecast_days=7&temporal_resolution=hourly_3&hourly='+V.flatMap(v=>[v+'_height',v+'_period',v+'_direction']).join());
  if(!Array.isArray(r)||r.length!=N.length)throw Error('waves');const time=r[0].hourly.time;
  const d=r.map(x=>time.map((_,i)=>V.map(v=>[x.hourly[v+'_height'][i]||0,x.hourly[v+'_period'][i]||0,x.hourly[v+'_direction'][i]||0])));
- if(!d[0].some(x=>x[0][0]>0))throw Error('empty');T=time;D=d;live=true;ti=near();sel=null;render();
+ if(!d[0].some(x=>x[0][0]>0))throw Error('empty');wfail=0;const w={v:1,t:time,d,at:Date.now()};put('sc_waves',w);useWaves(w);
  J(base+'&models=meteofrance_wave&forecast_days=7&temporal_resolution=hourly_3&hourly=wave_height').then(a=>{alt=a.map(x=>x.hourly.wave_height);render()}).catch(()=>{});
- loadBuoys()}
+ loadBuoys().catch(()=>{})}
 async function loadBuoys(){const B={'202':[0,'Hanalei'],'106':[4,'Waimea'],'098':[7,'Mokapu']};
  const ids=Object.values(B).map(b=>b[0]),[b,m]=await Promise.all([J('https://erddap.cdip.ucsd.edu/erddap/tabledap/wave_agg.json?'+encodeURI('station_id,time,waveHs&latitude>=21&latitude<=22.6&longitude>=-160&longitude<=-157.6&time>=now-8days&orderByClosest("station_id,time,1day")')),
   J(`https://marine-api.open-meteo.com/v1/marine?latitude=${ids.map(i=>N[i][0])}&longitude=${ids.map(i=>N[i][1])}&hourly=wave_height&models=ncep_gfswave016&length_unit=metric&timeformat=unixtime&cell_selection=sea&past_days=9&forecast_days=1`)]);
