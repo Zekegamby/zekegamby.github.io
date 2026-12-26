@@ -175,8 +175,11 @@ let nwsText=SNAPNWS,tides={...SNAPTIDE};
 const face=(H,P)=>{if(H<=0||P<=0)return 0;const h=.39*Math.pow(9.81,.2)*Math.pow(P*Math.pow(H/3.28084,2),.4)*3.28084;return h*(-.0013*(h**2)+.1262*h+.3025)*Math.min(1,P/10)};
 const wt=(d,a,b)=>{const span=(b-a+360)%360,x=(d-a+360)%360;if(x<=span)return Math.min(1,.75+.25*Math.min(x,span-x)/15);const out=Math.min(x-span,360-x);return out<30?.75*(1-out/30):0};
 const mult=id=>{const l=logs.filter(x=>x.s==id&&x.p>0);if(!l.length)return 1;return (1.5+l.reduce((t,x)=>t+Math.min(3,Math.max(.2,x.o/x.p)),0))/(1.5+l.length)};
-function calc(s,i){let e=0,bp=0,bd=0,be=0;const f=(bias[s.k]||[1])[0];for(const[h,p,d]of D[s.k][i]){const q=wt(d,s.a,s.b)*h;e+=q*q;if(q*q*p>be&&q>.15){be=q*q*p;bp=p;bd=d}}
- const H=Math.sqrt(e)*f,raw=face(H,bp)*s.q,hi=raw*mult(s.id);return{H,p:bp,d:bd,raw,hi,lo:hi/1.27,w:wind(s,T[i])}}
+// Each swell gets its own face height; they combine as energy, so one swell fading into another causes no jump.
+function part(s,i){let e=0,f2=0,bp=0,bd=0,bf=0;const f=(bias[s.k]||[1])[0];for(const[h,p,d]of D[s.k][i]){const q=wt(d,s.a,s.b)*h*f,y=face(q,p);e+=q*q;f2+=y*y;if(y>bf){bf=y;bp=p;bd=d}}return{H:Math.sqrt(e),F:Math.sqrt(f2),p:bp,d:bd}}
+// The model re-sorts its swells between 3 h steps, so blend each step with its neighbours.
+function calc(s,i){const c=part(s,i);let F=c.F;if(T[1]-T[0]<=10800){const a=part(s,Math.max(0,i-1)).F,b=part(s,Math.min(T.length-1,i+1)).F;F=(a+2*F+b)/4}
+ const raw=F*s.q,hi=raw*mult(s.id);return{H:c.H,p:c.p,d:c.d,raw,hi,lo:hi/1.27,w:wind(s,T[i])}}
 function wind(s,t){const w=windLive[s.k];if(w){const g=a=>{const x=a.find(r=>t*1e3>=r[0]&&t*1e3<r[1]);return x?x[2]:null};const v=g(w.s),d=g(w.d);if(v!=null&&d!=null)return{v:Math.round(v*.621371),d}}
  if(live)return null;const day=Math.floor((t-36000)/86400)-Math.floor((S0-36000)/86400);const a=SNAPWIND[s.i=='B'?(s.k==11?'BE':'BW'):s.i][day];return a?{v:a[0],d:a[1]}:null}
 const cmp=d=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(d/22.5)%16];
