@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hawaii surf check</title>
+<meta name="claude:search" content="Hawaii surf report and forecast for Kauai, Oahu, Maui and the Big Island. Shows breaking wave size per spot against a six foot surfer, wind, tide, National Weather Service warnings, webcams for each spot and an accuracy page. Dark green and worn yellow, phone first. A surf forecast app like Surfline.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a16);--ink:light-dark(#12261f,#eef3ea);--dim:light-dark(#51655d,#a3b5ac);--line:light-dark(#d5ddd6,#28403a);--deep:#12332b;--sun:#eab93c;--foam:#f3f6ee;--sea:#2f8a86;--hot:light-dark(#b3341c,#ff8a6b);--soft:light-dark(#eef3ec,#14291f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:28px;margin:28px 0 8px}h3{font-size:21px}p{margin:6px 0 12px;max-width:66ch}
+.w{max-width:900px;margin:auto;padding:0 16px}
+button,select,input{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:inherit}.dim{color:var(--dim);font-size:14px}.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sun);color:#12261f}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px}
+.top h1{font-size:23px;white-space:nowrap}
+.seg{display:flex;gap:4px;padding:8px 0 10px}
+.seg button{flex:1;border:0;background:#12332b1f;border-radius:8px;padding:0 4px}
+.seg button[aria-pressed=true]{background:#12332b;color:#f3f6ee}
+.top nav{display:flex}.top nav a{padding:10px 6px;text-decoration:none;font-weight:600}
+.top nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+#warn{background:#9d2a14;color:#fff;padding:10px 0;font-weight:600}
+</style>
+<header><div class="w"><div class="top"><h1>Hawaii surf check</h1><nav aria-label="Pages"><a href="#surf">Surf</a><a href="#cams">Cams</a><a href="#proof">Accuracy</a></nav></div>
+<div class="seg" id="isl" role="group" aria-label="Island"></div></div></header>
+<div id="warn" class="hide"><div class="w" id="warnt"></div></div>
+
+<main id="p-surf">
+<style>
+.hero{background:var(--deep);color:var(--foam)}
+.hero .w{padding-top:14px;padding-bottom:16px}
+.hero h2{margin:0;font-size:30px}.hero .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero .num{font-size:clamp(38px,11.5vw,58px);color:var(--sun);white-space:nowrap}.hero .say{font-size:17px;margin:2px 0 8px}
+#wave{display:block;width:100%;height:210px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px}
+.steps button{flex:none;border:0;border-radius:8px;background:#ffffff17;color:var(--foam);padding:6px 10px;text-align:center;line-height:1.2;font-size:14px;font-weight:500}
+.steps button b{display:block;font:700 20px "Barlow Condensed",sans-serif}
+.steps button[aria-pressed=true]{background:var(--sun);color:#12261f}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 18px;margin:10px 0 0}
+.facts div{border-top:1px solid #ffffff40;padding-top:6px;font-size:15px}.facts b{display:block;font-size:14px;font-weight:500;color:#b9cbc2}
+.hero .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--sun);color:#12261f;font-weight:600;text-decoration:none}
+.btn.alt{background:#ffffff1f;color:var(--foam)}
+</style>
+<section class="hero"><div class="w">
+<div class="row"><div><h2 id="hn"></h2><div class="say" id="hs"></div></div><div style="text-align:right"><div class="num" id="hf"></div><div style="font-size:14px;color:#b9cbc2" id="hh"></div></div></div>
+<svg id="wave" role="img" aria-label="Wave height drawn to scale beside a six foot person"></svg>
+<div class="steps" id="steps" role="group" aria-label="Time"></div>
+<div class="facts" id="facts"></div>
+<div class="acts" id="acts"></div>
+</div></section>
+<style>
+.sp{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 0}
+.sp .n{font-size:18px}.sp .f{font:700 24px "Barlow Condensed",sans-serif;text-align:right}
+.sp .v{font-weight:600;min-width:86px;text-align:center;border-radius:6px;padding:4px 6px;font-size:14px;background:var(--soft)}
+.sp .v.good{background:var(--sea);color:#fff}.sp .v.fair{background:var(--sun);color:#12261f}.sp .v.big{background:#9d2a14;color:#fff}
+.sp .d{grid-column:1/-1;color:var(--dim);font-size:14px;font-weight:400}
+.nws{background:var(--soft);padding:14px;border-radius:8px;margin:18px 0}
+.nws table{width:100%;border-collapse:collapse;font-size:15px}.nws td,.nws th{padding:5px 4px;text-align:left}.nws th{font-weight:500;color:var(--dim)}
+.log{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.log label{display:grid;font-size:14px;gap:4px}.log select,.log input{background:var(--bg);border:1px solid var(--dim);border-radius:8px;padding:0 10px}.log input{width:110px}
+</style>
+<div class="w">
+<p class="dim" id="src" style="margin-top:12px"></p>
+<h2 id="lt"></h2><div id="list"></div>
+<div class="nws"><h3>What the National Weather Service says</h3><div id="nws"></div></div>
+<h2>Teach it what you saw</h2>
+<p>After you look at a spot or surf it, enter the biggest regular face height. The app adjusts that spot from then on.</p>
+<div class="log"><label for="ls">Spot<select id="ls"></select></label><label for="lh">Face, in feet<input id="lh" type="number" inputmode="decimal" min="0" max="60" step="0.5"></label><button class="btn" id="lb">Save</button></div>
+<p id="lm" class="dim" role="status"></p><div id="ll" class="dim"></div>
+</div></main>
+
+<main id="p-cams" class="w hide">
+<style>
+.cam{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.cam iframe{grid-column:1/-1;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
+.cam p{margin:0}.tag{font-size:14px;font-weight:600;color:var(--sea)}.tag.pay{color:var(--dim)}.tag.off{color:var(--hot)}
+</style>
+<h2 id="ct"></h2><p id="ci"></p><div id="cl"></div></main>
+
+<main id="p-proof" class="w hide">
+<style>
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:3px 10px;align-items:center;margin:0 0 14px}
+.bar span{grid-column:1/-1}.bar i{display:block;height:22px;border-radius:0 4px 4px 0;background:var(--dim)}.bar i.y{background:var(--sun)}.bar b{font:700 22px "Barlow Condensed",sans-serif}
+</style>
+<h2>Kauaʻi: the NOAA wave model reads low, so the app corrects it</h2>
+<p>I compared NOAA's wave model with the real Hanalei buoy once a day from January 20 to March 31, 2026 (71 days). This is the average miss in open-ocean wave height. Shorter is better.</p>
+<div id="b1"></div>
+<p>The model averaged 12% too small, and 14% too small when the buoy was over 8 ft. The buoy-corrected version only used readings from before each day it was scored on.</p>
+<h2>Oʻahu north shore: the surf formula matches people who watched it</h2>
+<p>An offshore buoy height is not a wave face. NOAA's Patrick Caldwell built a formula from 404 days of lifeguard and surfer reports. Here it is by month against observers' averages for 1968 to 2016.</p>
+<svg id="b2" style="display:block;width:100%;height:250px" role="img" aria-label="Monthly average face height, formula against observers"></svg>
+<p>The average monthly miss is 0.6 ft. Reading the raw buoy height as if it were the wave face would miss by 4.5 ft. This is a consistency check, not a fully independent test: the formula was built from some of these same reports, and I trimmed it for short-period waves using these months.</p>
+<p>I could not download the day-by-day surf log, which covers 1968 to 2020. Scoring each day against it is the next real test.</p>
+<h2>What is still a guess</h2>
+<p><b>Individual spots.</b> The formula gives the biggest reef on a coast. How much smaller Hanalei or Kealia breaks is my estimate until you log what you see. I checked the shorelines against one Weather Service forecast (December 26, 2026) and widened the west shore settings because they read too small.</p>
+<p><b>Days ahead.</b> The Kauaʻi test scored the model's near-term numbers. It did not test 3 to 7 day forecasts, which are less reliable.</p>
+<p><b>The Hanalei buoy is down.</b> NOAA shows no readings from it for the last 45 days (checked December 26, 2026). Until it returns, Kauaʻi's north shore uses the fixed winter correction of +13%. If the buoy comes back, the app switches to it by itself.</p>
+<p><b>South, east and west Kauaʻi, Maui and the Big Island</b> have no buoy correction.</p>
+<p><b>Surfline was not scored.</b> Its past forecasts are not public, so I can't say this beats it.</p>
+<p class="dim">Sources: NOAA GFS-Wave through <a href="https://open-meteo.com/">Open-Meteo</a>, buoys from CDIP and PacIOOS, wind and warnings from the National Weather Service, tides from NOAA CO-OPS, <a href="https://data-ww3.ifremer.fr/BIB/Caldwell_8WIF2004.pdf">Caldwell and Aucan's surf formula</a>, and <a href="https://uhslc.soest.hawaii.edu/outreach/climo/oahu_surf_climatlogy.html">University of Hawaii surf records</a>.</p>
+</main>
+<footer class="w"><p class="dim" style="padding:18px 0 30px">Forecasts can be wrong. Watch the water before you paddle out, and follow lifeguards and posted signs. <a href="https://hawaiibeachsafety.com">Hawaii Beach Safety</a></p></footer>
+
+<script>
+// Snapshot: NOAA GFS-Wave, Dec 26 2026 8 AM HST onward, every 6 h. Per node: swell h,p,d / swell2 h,p,d / wind sea h,p,d
+const S0=1798308000,A=s=>s.split(',').map(Number);
+const SNAP=[
+['10.5,11.4,12,11.2,8.9,7.7,6.5,8.7,12.2,11.6,9.6,8.3,7.2,5.6,4.7,4,3.9','15.2,14.6,14.1,13.9,13.6,12.9,12.5,15.3,17.1,15.9,15.1,14.6,14.1,13.5,13.2,12.7,17.9','342,346,353,354,343,343,343,347,343,342,334,332,331,322,321,320,326','0,1.8,0,0,0,1.1,3.3,5.9,0,0,0,.2,.7,3.6,3.5,3.2,3.5','0,8.2,0,0,0,24.2,21.5,19.1,0,0,0,26.7,24.5,10.8,10.6,19.2,12.5','0,91,0,0,0,325,325,325,0,0,0,323,325,14,14,326,322','3.4,1.7,0,0,4.1,3.9,4.1,4.7,0,0,3.9,4.2,4.3,3.8,3.9,5,5.7','8.1,6.3,0,0,6.4,6.3,5.9,5.9,0,0,5.9,6.1,6.2,6.4,6.3,6.1,6.5','86,97,0,0,71,72,70,67,0,0,76,73,71,80,74,61,59'],
+['7.7,9.3,8.1,7.3,6.5,5.5,4.4,6.7,7.1,7.7,0,5.4,3.7,3.5,3.2,2.7,2.3','15.4,14.9,14.2,13.9,13.7,13.2,12.5,15.4,14.8,15.8,0,14,14,10.9,10.6,10.3,18','347,360,347,346,346,347,346,351,350,345,0,343,331,8,12,12,329','1.8,0,0,0,0,.6,2.4,3.2,4.1,.7,0,.7,3.2,2.8,2.5,2.1,2.2','8,0,0,0,0,10.6,16.1,19.5,17.6,10.5,0,11,11.8,13.5,13.2,19.3,10.1','99,0,0,0,0,165,353,329,329,162,0,147,9,327,329,330,9','3.5,0,6.2,6.2,5.4,5.1,5.3,5.5,4.9,4.1,7.9,5.1,4.8,4.2,4.6,5.5,6.2','6.1,0,6.3,6.6,6.3,6.1,6.2,6.2,6.1,5.9,14.9,6.2,6,6.2,6.1,6.1,6.5','80,0,46,47,52,57,55,61,72,80,6,65,69,70,62,59,60'],
+['1.4,1.4,1.4,1.3,1.2,1.1,1,1.1,1.8,1.9,1.9,1.8,1.7,1.5,1.3,1.1,1','13.5,14,13.8,13.6,13.5,13,12.5,19.3,17.6,16.4,15.3,14.9,14.3,13.8,13.2,12.8,12.5','316,316,316,317,317,317,317,314,316,315,315,314,313,313,312,312,312','1,1.1,1.2,1,.3,.7,.8,.9,.4,.4,.9,1,1.1,1.1,1.1,1.1,.7','8.5,8.4,8.2,9,14,10.4,10.3,11.9,14.4,12.9,10.9,10.9,10.6,10.7,10.3,10.1,17.9','89,89,133,138,211,148,145,317,209,210,144,142,141,139,139,139,314','3.3,3.3,4.1,4.1,4,4.1,3.9,4.3,4,3.9,3.4,3.8,3.7,3.5,3.6,4.3,4.5','6.4,6.4,5.1,6.4,6.5,6.3,6,6.1,6.3,6,6,6.1,6.3,6.3,6.2,5.8,6.3','96,97,73,77,80,78,76,83,90,92,87,85,85,86,80,77,84'],
+['9.4,10,10.4,9.6,8.4,7.2,6.2,7.9,10.6,10,8.8,7.6,6.6,5.6,4.3,3.7,3.6','15.2,14.7,14.1,13.9,13.6,13,12.5,15.4,17.1,15.9,15.1,14.6,14.1,13.6,13.2,12.7,17.9','337,340,343,342,340,341,341,345,335,332,330,329,329,328,320,320,324','0,0,0,0,0,1,3.1,5.5,0,0,0,1,1.1,1.6,3,2.9,3.2','0,0,0,0,0,24.2,21.5,19.1,0,0,0,11.1,10.7,10.9,10.7,10.4,12.5','0,0,0,0,0,324,324,324,0,0,0,150,148,6,10,7,319','0','0','0'],
+['8.8,9.6,10.1,9.8,8.7,7.7,6.8,8.1,10.5,10.2,9.3,8.5,7.3,6.6,4.5,3.9,3.4','14.7,15.1,14.4,13.9,13.9,13.4,12.7,15.4,17.9,16.5,15.5,14.9,14.3,13.8,13.3,13.2,12.6','342,344,347,350,348,351,355,357,342,338,338,342,341,346,324,324,323','0,0,0,0,0,.6,2,4.3,0,0,0,0,.5,1.1,2,2.7,3.3','0,0,0,0,0,24.9,22.3,20.1,0,0,0,0,25,23.2,21.4,19.5,18.2','0,0,0,0,0,326,326,326,0,0,0,0,327,326,326,326,326','0,0,0,0,0,0,0,0,0,0,0,0,0,0,4.1,3.8,4.4','0,0,0,0,0,0,0,0,0,0,0,0,0,0,11,6,6.4','0,0,0,0,0,0,0,0,0,0,0,0,0,0,31,45,42'],
+['8.5,9.6,10,10.2,8.9,.5,6.8,7.9,8.5,9.9,8.9,8.2,7.1,6.4,4.2,3.6,3.1','14.7,15.2,14.4,13.9,13.9,24.9,12.7,15.5,14.6,16.4,15.4,14.8,14.3,13.7,13.3,13.2,12.7','341,345,347,352,349,325,356,354,350,339,338,343,343,347,326,325,326','0,0,0,0,0,0,1.8,4,5.8,0,0,0,.7,1.1,1.8,2.5,3.1','0,0,0,0,0,0,22.4,20.2,18.1,0,0,0,10.4,23.3,21.5,19.6,18.2','0,0,0,0,0,0,326,326,326,0,0,0,146,326,327,327,327','0,0,0,0,0,8.1,0,0,0,0,0,0,0,0,4.4,4.5,4.1','0,0,0,0,0,13.4,0,0,0,0,0,0,0,0,10.9,10.5,6.6','0,0,0,0,0,353,0,0,0,0,0,0,0,0,25,25,29'],
+['1.2,1.4,1.3,1.2,1.1,1.1,.9,.8,1.1,1.4,1.4,1.4,1.3,1.2,1,.9,.8','13.8,7,6.9,6.2,13.7,7.6,12.8,12.4,18.6,17,16,15.3,14.9,14.2,13.7,13.3,12.8','323,131,131,133,326,136,324,325,324,325,323,320,319,318,317,317,317','.5,1.2,1.2,1.1,1,.9,.4,.7,.8,.5,1.4,1.3,1.1,.9,1,.7,.7','12.4,14.3,14.3,13.9,7.2,13.4,13.8,20.5,12.7,17.9,7,6.5,7.3,10,9.8,13.2,12.7','196,325,325,325,132,326,209,325,327,294,130,128,131,140,138,196,196','4.6,4.7,4.1,5,4.5,4.7,5.1,5.1,5.4,5.3,4.4,5.1,4.4,3.5,4,5,6','5.5,5.6,5.3,5.7,5.9,5.8,5.9,5.9,6,5.9,5.3,5.6,5.9,5,5.1,5.7,6.1','77,67,68,58,57,59,65,68,71,71,70,66,64,64,61,65,67'],
+['7.7,9.3,10.2,8.7,9.5,6.5,5.4,7.2,8.5,9.2,8.2,6.8,5.6,4.3,3.7,3.1,3.1','14.5,15.3,14.4,13.8,14.1,13.5,12.7,15.5,14.8,16.5,15.4,14.6,14.3,13.6,13.2,13.2,12.8','339,344,350,342,359,340,340,347,347,340,339,336,334,327,327,325,327','0,1.4,0,0,0,.4,1.9,3.2,4.4,0,0,0,2.3,3.4,3.1,2.7,2.6','0,8.2,0,0,0,25.2,16.8,20.4,18.4,0,0,0,12,11.3,11.1,10.8,18.6','0,91,0,0,0,325,353,326,326,0,0,0,9,10,11,10,326','4.7,3.8,2.1,6.4,0,5.7,5.7,5.8,5.5,4.3,3.7,6,4.9,4,4.5,5.5,6.4','5.6,5.7,8.2,6.5,0,6.2,6,6.1,6,5.7,5.2,6.3,5.9,6.1,5.9,6,6.3','75,78,94,42,0,45,51,55,64,77,82,54,62,68,56,53,54'],
+['8.1,9.3,10.2,10,9.7,8.4,7.4,5.4,8.4,10.2,9.6,9.4,8.1,7.1,5.2,4.3,3.7','14.3,15.4,14.6,14.1,14.1,13.7,13.1,12.8,14.3,17.1,15.9,15.2,14.7,14.2,13.6,13.3,13.2','339,343,346,348,353,352,356,342,349,339,337,348,344,344,329,327,327','0,0,0,0,0,.3,1.4,4.6,5.4,0,0,0,.3,.9,1.6,2.4,3','0,0,0,0,0,26.1,17.1,15.7,18.9,0,0,0,26.1,23.6,21.9,20.5,19.1','0,0,0,0,0,327,355,353,329,0,0,0,327,327,328,328,328','4.2,3.7,2.6,2.5,2.4,2.9,2.6,4.7,4.1,3.9,3.7,2.3,3.2,3,4.7,5.1,5.6','5.1,8.3,8.2,8.2,8.2,8.3,8.4,6,8.4,8.8,8.7,8.6,7,8.2,10.3,10.8,10.3','90,91,97,98,99,94,97,66,84,91,91,102,93,95,53,50,52'],
+['.9,.9,1.1,.6,.7,.8,.7,.5,.7,.9,1.2,.8,.7,.5,.5,.5,.7','6.7,6.4,5.8,6.1,6.2,6.4,7,7.2,6.9,6.8,5.9,6.6,5.8,5.6,5.8,5.9,6.7','136,139,139,123,134,134,134,123,134,135,137,138,136,136,135,133,134','.3,.3,.3,.5,.4,.3,.3,.5,.3,.3,.3,.3,.4,.5,.5,.5,.5','12.3,12.1,12,3.6,11.5,11.5,10.9,4.2,14.4,11.3,10.9,10.4,13.8,10.1,13.4,13,12.6','194,194,195,155,173,177,171,149,202,169,166,164,199,163,197,197,196','0','0','0'],
+['2.1,1.9,2.2,2.3,2.3,2.9,3.7,3.2,2.6,2.3,2.4,2.4,2.3,2.2,3,2.7,2.7','5.3,13.4,5.3,5.6,5.5,6,6.3,6.1,5.8,5.8,17,16.1,15.4,5.9,5.6,5.7,5.9','27,309,28,28,27,28,24,25,26,26,313,310,308,28,25,25,26','2,1.7,2,2,1.9,1.7,1.6,1.4,1.2,2.2,1.9,1.9,1.4,2.2,1.9,1.7,1.5','13.8,5.4,14.8,14.3,13.9,13.7,13.4,12.8,12.5,18.3,5.2,5.6,7.1,15,14.3,13.7,13.3','308,26,314,315,315,314,312,311,310,314,25,27,22,306,304,303,302','0','0','0'],
+['5.8,6.2,7.7,7.9,7.3,6.8,6.6,5.4,7,7.4,6.4,6.7,6.6,5.2,4.1,4,3.9','14.4,16.3,15.3,14.4,13.9,14.2,13.6,12.9,15.3,14,13.6,15.3,14.5,14,8,11,10.8','339,341,345,346,346,348,356,353,351,349,347,344,356,347,88,12,16','4.3,4.3,4.3,4.2,4.1,3.8,3.8,4.1,4.7,4.4,4.1,3.8,3.5,4.7,3.7,3.6,3.2','8,8,8.1,8.2,8.3,8.4,8.2,8.1,8.3,8.4,8.4,8.3,8.4,7.4,11.4,8.3,8.2','79,82,86,87,88,92,93,90,78,81,85,93,99,77,9,93,96','0','0','0']];
+const SNAPWIND={K:[[14,45],[15,45]],O:[[15,45],[20,45]],M:[[15,80],[15,45]],BE:[[10,45],[12,0]],BW:[[5,225],[4,225]]};
+const SNAPNWS=`809 AM HST Sat Dec 26 2026 .DISCUSSION... Surf along north facing shores will remain large to extra-large today as a new northwest (330 deg) medium to long period swell fills in across the shorelines. This swell will likely peak this evening into tonight before dropping quickly on Sunday. Another large to extra-large long period north-northwest (350 deg) swell is expected to rise quickly Monday, bringing High Surf Warning conditions to exposed shorelines. HIZ003 Kauai- 809 AM ...HIGH SURF WARNING FOR NORTH FACING SHORES... ...HIGH SURF ADVISORY FOR WEST FACING SHORES... Today Sunday North Facing 20-25 20-30 20-25 14-18 West Facing 12-16 14-18 12-16 7-10 South Facing 1-3 1-3 1-3 1-3 East Facing 4-6 4-6 4-6 4-6 $$ HIZ006 Oahu- 809 AM ...HIGH SURF WARNING FOR NORTH FACING SHORES... ...HIGH SURF ADVISORY FOR WEST FACING SHORES... Today Sunday North Facing 20-25 20-30 20-25 14-18 West Facing 12-16 14-18 12-16 7-10 South Facing 1-3 1-3 1-3 1-3 East Facing 4-6 4-6 4-6 4-6 $$ HIZ017 Maui- 809 AM ...HIGH SURF WARNING FOR NORTH FACING SHORES... ...HIGH SURF ADVISORY FOR WEST FACING SHORES... Today Sunday North Facing 20-25 20-30 20-25 14-18 West Facing 4-6 4-6 4-6 2-4 South Facing 1-3 1-3 1-3 1-3 East Facing 4-6 4-6 4-6 4-6 $$ HIZ052 Big Island Windward and Southeast- 809 AM ...HIGH SURF ADVISORY FOR NORTH FACING SHORES... Today Sunday North Facing 12-16 14-18 12-16 10-15 East Facing 6-8 6-8 6-8 6-8 South Facing 3-5 3-5 3-5 3-5 $$ HIZ023 Big Island Leeward- 809 AM Today Sunday West Facing 2-4 2-4 2-4 2-4 South Facing 1-3 1-3 1-3 1-3 $$`;
+const SNAPTIDE={K:[['2026-12-26 05:49',2.4,'H'],['2026-12-26 13:07',.3,'L'],['2026-12-26 17:35',.7,'H'],['2026-12-26 22:50',-.1,'L'],['2026-12-27 06:30',2.2,'H'],['2026-12-27 13:48',.2,'L'],['2026-12-27 18:50',.7,'H'],['2026-12-28 07:10',1.9,'H'],['2026-12-28 14:28',.2,'L'],['2026-12-28 20:18',.9,'H'],['2026-12-29 07:49',1.6,'H'],['2026-12-29 15:07',.1,'L'],['2026-12-29 21:55',1.1,'H'],['2026-12-30 08:25',1.3,'H'],['2026-12-30 15:45',.1,'L']]};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Forecast points offshore of each coast: lat, lon, shore, wind point, buoy
+const N=[[22.285,-159.574,22.21,-159.51],[22.05,-159.25,22.1,-159.3],[21.82,-159.47,21.87,-159.46],[22,-159.85,21.97,-159.75],[21.7,-158.15,21.66,-158.06],[21.45,-158.28,21.47,-158.22],[21.22,-157.87,21.27,-157.84],[21.42,-157.65,21.31,-157.66],[21.17,-156.33,20.94,-156.36],[20.8,-156.75,20.73,-156.46],[19.65,-156.1,19.62,-155.99],[19.78,-154.97,19.75,-155.09]];
+const ISL={K:'Kauaʻi',O:'Oʻahu',M:'Maui',B:'Big Island'},TIDE={K:1611400,O:1612340,M:1615680,B:1617760},SH={N:'North',S:'South',E:'East',W:'West'};
+// id,name,island,node,shore,facing,window from,to,size factor (estimate),rideable face min,max,cams
+const SP=[
+['hanalei','Hanalei Bay','K',0,'N',340,290,30,.7,3,15,'hbr pvnw hcr'],['pinetrees','Pine Trees','K',0,'N',340,295,30,.6,2,9,'hbr pvnw'],['tunnels','Tunnels','K',0,'N',345,295,40,.85,5,16,'hcr'],['cannons','Cannons','K',0,'N',335,290,20,.9,5,14,'hcr'],['kalihiwai','Kalihiwai','K',0,'N',20,325,50,.75,3,12,'pvne'],
+['kealia','Kealia','K',1,'E',95,10,150,.8,2,8,''],['wailua','Wailua Beach','K',1,'E',90,20,150,.7,2,7,''],['kalapaki','Kalapakī','K',1,'E',140,60,170,.5,1.5,6,'son'],
+['pks','PKs','K',2,'S',200,140,250,.85,2,9,'she whw law'],['poipu','Poʻipū (Waiohai)','K',2,'S',200,140,240,.75,2,8,'par whe she'],['acid','Acid Drops','K',2,'S',200,145,240,1,4,15,'law whw'],['pakala','Pakala (Infinities)','K',2,'S',205,155,245,.8,3,10,''],
+['kekaha','Kekaha','K',3,'W',235,190,330,.7,2,9,''],['polihale','Polihale','K',3,'W',285,220,345,.8,3,10,'mak mknw'],
+['sunset','Sunset Beach','O',4,'N',330,285,40,.95,5,24,'sl_sun'],['rocky','Rocky Point','O',4,'N',320,285,20,.7,3,10,'sl_roc'],['pipe','Pipeline','O',4,'N',325,285,15,.9,5,20,'ytpipe sl_pip sl_pov sl_bd sl_otw'],['waimea','Waimea Bay','O',4,'N',325,290,15,.95,18,45,'exwai sl_wai'],['chuns','Chun\'s Reef','O',4,'N',320,285,20,.6,2,10,'sl_chu'],['lani','Laniakea','O',4,'N',320,285,20,.8,3,15,'sl_lan'],['haleiwa','Haleʻiwa','O',4,'N',315,285,10,.75,3,14,'sl_hal sl_pua'],['turtle','Turtle Bay','O',4,'N',0,310,60,.55,2,8,'sl_tw sl_te'],
+['makaha','Mākaha','O',5,'W',265,180,345,.75,3,20,''],
+['bowls','Ala Moana Bowls','O',6,'S',210,155,230,.95,3,12,'sl_bow oz_ward sl_ss'],['waikiki','Waikīkī (Canoes, Queens)','O',6,'S',205,150,230,.7,1.5,6,'sl_wk ytaq obr oz_wm ec'],['kaimana','Tonggs and Kaimana','O',6,'S',215,150,235,.75,2,8,'ytaq yt_sh yt_elk sl_ton'],['diamond','Diamond Head','O',6,'S',190,120,240,.8,2,9,'sl_dh ytaq'],
+['sandys','Sandy Beach','O',7,'E',130,70,190,.8,2,8,''],['makapuu','Makapuʻu','O',7,'E',60,10,110,.7,2,8,''],
+['hookipa','Hoʻokipa','M',8,'N',0,310,60,.85,3,14,''],['kahului','Kahului Harbor','M',8,'N',0,330,30,.5,2,9,'sl_kah sl_whu'],['honolua','Honolua Bay','M',8,'N',340,325,30,.75,4,14,''],['lahaina','Lāhainā','M',9,'W',230,165,300,.7,2,8,'sl_kaa oz_sm'],['cove','The Cove, Kīhei','M',9,'S',215,155,230,.6,1.5,6,'sl_cov hph'],['wailea','Wailea','M',9,'S',240,160,260,.6,1.5,6,'oz_gw oz_wm2'],
+['banyans','Banyans','B',10,'W',260,180,325,.85,2,10,'sl_ban'],['magic','Magic Sands and Honl\'s','B',10,'W',255,185,320,.75,2,7,'sl_mag sl_hon'],['kahaluu','Kahaluʻu','B',10,'W',240,180,320,.65,2,7,'sl_khl'],['kohan','Pine Trees (Kohanaiki)','B',10,'W',290,215,335,.8,2,10,''],['hapuna','Hāpuna','B',10,'W',290,260,335,.6,2,7,'oz_hap'],['honolii','Honoliʻi','B',11,'E',65,330,120,.75,2,10,'hilo']
+].map(a=>({id:a[0],n:a[1],i:a[2],k:a[3],s:a[4],fc:a[5],a:a[6],b:a[7],q:a[8],lo:a[9],hi:a[10],c:a[11]?a[11].split(' '):[]}));
+const sl=(p,id)=>'https://www.surfline.com/surf-report/'+p+'/'+id,oz=i=>'https://www.ozolio.com/explore/'+i;
+// key:[name, island, provider, url, kind(free|part|off), youtube id]
+const CAM={
+hbr:['Hanalei Bay from Princeville','K','Hanalei Bay Resort','https://www.hanaleibayresort.com/live-web-camera/','off'],hcr:['Hāʻena beachfront','K','Hanalei Colony Resort','https://www.hcr.com/webcam','free'],
+pvnw:['Princeville, looking northwest','K','FAA weather camera (stills)','https://weathercams.faa.gov/cameras/state/HI/cameraSite/757/details/camera/12773','free'],pvne:['Princeville, looking northeast','K','FAA weather camera (stills)','https://weathercams.faa.gov/cameras/state/HI/cameraSite/757/details/camera/12770','free'],
+son:['Kalapakī Bay','K','Royal Sonesta, Ozolio',oz('IDWX000000A6'),'free'],par:['Poʻipū and Brennecke Beach','K','Parrish Kauaʻi, EarthCam','https://www.parrishkauai.com/kauai-webcam/','free'],she:['Sheraton, Poʻipū','K','Ozolio',oz('LOUK00000052'),'free'],law:['Lāwaʻi Beach','K','Lawai Beach Resort','https://www.youtube.com/watch?v=wTLnC0o0UJ0','free','wTLnC0o0UJ0'],
+whe:['Whalers Cove, looking east','K','Whalers Cove Resort','https://www.whalerscoveresort.com/webcam#east','free'],whw:['Whalers Cove, looking west','K','Whalers Cove Resort','https://www.whalerscoveresort.com/webcam#west','free'],pvsw:['Princeville, looking southwest','K','FAA weather camera (stills)','https://weathercams.faa.gov/cameras/state/HI/cameraSite/757/details/camera/12772','free'],mkne:['Mākaha Ridge, looking northeast','K','FAA weather camera (stills)','https://weathercams.faa.gov/cameras/state/HI/cameraSite/615/details/camera/12255','free'],mknw:['Mākaha Ridge, looking northwest','K','FAA weather camera (stills)','https://weathercams.faa.gov/cameras/state/HI/cameraSite/615/details/camera/12258','free'],mak:['Mākaha Ridge, looking southwest','K','FAA weather camera (stills)','https://weathercams.faa.gov/cameras/state/HI/cameraSite/615/details/camera/12257','free'],
+ytpipe:['Pipeline','O','Explore.org','https://www.youtube.com/watch?v=Fp7l8XASb9Y','free','Fp7l8XASb9Y'],exwai:['Waimea Bay','O','Explore.org','https://explore.org/livecams/hawaii/hawaii-waimea-bay-cam','free'],
+sl_sun:['Sunset Beach','O','Surfline',sl('sunset-beach','5842041f4e65fad6a770888d'),'part'],sl_roc:['Rocky Point','O','Surfline',sl('rocky-point','5842041f4e65fad6a770888e'),'part'],sl_pip:['Pipeline','O','Surfline',sl('pipeline','5842041f4e65fad6a7708890'),'part'],sl_pov:['Pipeline, wide view','O','Surfline',sl('pipeline-overview','584204214e65fad6a7709cdf'),'part'],sl_bd:['Backdoor','O','Surfline',sl('backdoor','5842041f4e65fad6a7708891'),'part'],sl_otw:['Off The Wall','O','Surfline',sl('off-the-wall','5842041f4e65fad6a7708894'),'part'],sl_wai:['Waimea Bay','O','Surfline',sl('waimea-bay','5842041f4e65fad6a7708895'),'part'],sl_chu:['Chun\'s Reef','O','Surfline',sl('chun-s','5842041f4e65fad6a7708899'),'part'],sl_lan:['Laniakea','O','Surfline',sl('laniakea','5842041f4e65fad6a7708898'),'part'],sl_pua:['Puaʻena Point','O','Surfline',sl('pua-ena-point','584204204e65fad6a7709057'),'part'],sl_hal:['Haleʻiwa','O','Surfline',sl('haleiwa','5842041f4e65fad6a7708df5'),'part'],sl_tw:['Turtle Bay West','O','Surfline',sl('turtle-bay-west','5842041f4e65fad6a7708df2'),'part'],sl_te:['Turtle Bay East','O','Surfline',sl('turtle-bay-east','584204204e65fad6a7709218'),'part'],
+ytaq:['Waikīkī Aquarium, south shore','O','Waikīkī Aquarium','https://www.youtube.com/watch?v=WIUg8wzhq1g','free','WIUg8wzhq1g'],oz_ward:['Ward Village surf cam','O','Ozolio',oz('PPRU0000022C'),'free'],oz_wm:['Waikīkī Beach Marriott','O','Ozolio',oz('NOKC000000AC'),'free'],obr:['Waikīkī surf cam','O','Ohana Beach Rentals','https://www.obrhi.com/Hawaii-Surf-Cam/Waikiki-Live-Surf-Cam.aspx','free'],ec:['Waikīkī Beach','O','EarthCam','https://www.earthcam.com/usa/hawaii/waikiki/','free'],yt_sh:['Kaimana, Shaka cam','O','Elks Lodge','https://youtu.be/y6ew34X8P7Q','free'],yt_elk:['Kaimana, Elks Lodge surf cam','O','Elks Lodge','https://youtu.be/7do5yOYetV0','free'],
+sl_ss:['Ala Moana Park','O','Surfline',sl('south-shore-ala-moana-park','5842041f4e65fad6a770889c'),'part'],sl_bow:['Ala Moana Bowls','O','Surfline',sl('ala-moana-bowls','5842041f4e65fad6a7708b42'),'part'],sl_wk:['Waikīkī Beach','O','Surfline',sl('waikiki-beach','584204204e65fad6a7709148'),'part'],sl_ton:['Tonggs to Kapahulu','O','Surfline',sl('waikiki-kapiolani-park','5a987de6a7eda2001a6aa93b'),'part'],sl_dh:['Diamond Head','O','Surfline',sl('diamond-head','5842041f4e65fad6a77088a2'),'part'],
+hph:['Kamaʻole II, Kīhei','M','Hale Pau Hana','https://www.youtube.com/watch?v=hPvl6IACa2k','free','hPvl6IACa2k'],oz_gw:['Grand Wailea','M','Ozolio',oz('XWEE00001592'),'free'],oz_wm2:['Wailea Beach Resort','M','Ozolio',oz('GQRS00000091'),'free'],oz_sm:['Sheraton Maui, Kāʻanapali','M','Ozolio',oz('PUYX0000005C'),'free'],sl_kaa:['Kāʻanapali Point','M','Surfline',sl('ka-anapali-point','6328ea2e553788088a2ebfdd'),'part'],sl_whu:['Waiehu Beach','M','Surfline',sl('waiehu-beach','6328ed0ed05d38031be2733c'),'part'],sl_kah:['Kahului Harbor','M','Surfline',sl('kahului-harbor','5842041f4e65fad6a7708de6'),'part'],sl_cov:['The Cove, Kīhei','M','Surfline',sl('the-cove','5842041f4e65fad6a7708de1'),'part'],
+sl_ban:['Banyans','B','Surfline',sl('banyans','5842041f4e65fad6a770889d'),'part'],sl_hon:['Honl\'s','B','Surfline',sl('honl-s','5e5034d3e3517f024160d922'),'part'],sl_mag:['Magic Sands','B','Surfline',sl('magic-sands-beach','5842041f4e65fad6a7708dee'),'part'],sl_khl:['Kahaluʻu Bay','B','Surfline',sl('kahalu-u-bay','5842041f4e65fad6a7708e19'),'part'],oz_hap:['Westin Hāpuna','B','Ozolio',oz('DHUH00000548'),'free'],oz_wkl:['Waikoloa Beach Marriott','B','Ozolio',oz('MLXV000000AE'),'free'],hilo:['Hilo Bay','B','Pacific Tsunami Museum','https://tsunami.org/hilobaycam/','free']};
+
+// ---------- state ----------
+let get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let isl=get('sc_isl','K'),sel=null,ti=0,logs=get('sc_logs',[]),live=false,windLive={},alt=null,shown='';
+let T=SNAP[0][0].split(',').map((_,i)=>S0+i*21600);
+let D=SNAP.map(r=>{const v=r.map(A);return T.map((_,i)=>[0,3,6].map(j=>[v[j][i]||0,v[j+1][i]||0,v[j+2][i]||0]))});
+let bias={0:[1.13,'Raised 13%, from winter 2026 at the Hanalei buoy'],4:[1.22,'Raised 22%, from the past week at the Waimea buoy'],7:[1.01,'Raised 1%, from the past week at the Mokapu buoy']};
+let nwsText=SNAPNWS,tides={...SNAPTIDE};
+
+// ---------- physics ----------
+// Komar-Gaughan breaker height, then Caldwell & Aucan refraction factor (feet). Output = H1/10 face on the biggest reef.
+const face=(H,P)=>{if(H<=0||P<=0)return 0;const h=.39*Math.pow(9.81,.2)*Math.pow(P*Math.pow(H/3.28084,2),.4)*3.28084;return h*(-.0013*(h**2)+.1262*h+.3025)*Math.min(1,P/10)};
+const wt=(d,a,b)=>{const span=(b-a+360)%360,x=(d-a+360)%360;if(x<=span)return Math.min(1,.75+.25*Math.min(x,span-x)/15);const out=Math.min(x-span,360-x);return out<30?.75*(1-out/30):0};
+const mult=id=>{const l=logs.filter(x=>x.s==id&&x.p>0);if(!l.length)return 1;return (1.5+l.reduce((t,x)=>t+Math.min(3,Math.max(.2,x.o/x.p)),0))/(1.5+l.length)};
+function calc(s,i){let e=0,bp=0,bd=0,be=0;const f=(bias[s.k]||[1])[0];for(const[h,p,d]of D[s.k][i]){const q=wt(d,s.a,s.b)*h;e+=q*q;if(q*q*p>be&&q>.15){be=q*q*p;bp=p;bd=d}}
+ const H=Math.sqrt(e)*f,raw=face(H,bp)*s.q,hi=raw*mult(s.id);return{H,p:bp,d:bd,raw,hi,lo:hi/1.27,w:wind(s,T[i])}}
+function wind(s,t){const w=windLive[s.k];if(w){const g=a=>{const x=a.find(r=>t*1e3>=r[0]&&t*1e3<r[1]);return x?x[2]:null};const v=g(w.s),d=g(w.d);if(v!=null&&d!=null)return{v:Math.round(v*.621371),d}}
+ if(live)return null;const day=Math.floor((t-36000)/86400)-Math.floor((S0-36000)/86400);const a=SNAPWIND[s.i=='B'?(s.k==11?'BE':'BW'):s.i][day];return a?{v:a[0],d:a[1]}:null}
+const cmp=d=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(d/22.5)%16];
+const rel=(s,w)=>{const x=Math.abs((w.d-s.fc+540)%360-180);return x<60?'onshore':x>120?'offshore':'cross-shore'};
+const rng=r=>{if(r.hi<1)return'0-1 ft';const h=Math.max(2,Math.round(r.hi));return`${Math.max(1,Math.min(h-1,Math.round(r.lo)))}-${h} ft`};
+const hst=(t,o)=>new Date(t*1e3).toLocaleString('en-US',{timeZone:'Pacific/Honolulu',...o});
+const dkey=t=>Math.floor((t-36000)/86400);
+
+// ---------- weather service text ----------
+function parseNWS(){const o={};for(const blk of nwsText.replace(/\s+/g,' ').split('$$')){const m=blk.match(/(Kauai|Oahu|Maui|Big Island Windward|Big Island Leeward)[^-]*-\s*\d{3,4} [AP]M/);if(!m)continue;const k={Kauai:'K',Oahu:'O',Maui:'M'}[m[1]]||(m[1].includes('Wind')?'BE':'BW');const r={rows:{},al:{}},b=blk.slice(m.index);
+ for(const x of b.matchAll(/(North|South|East|West) Facing ((?:\d+-\d+\s*){2,4})/g))r.rows[x[1][0]]=x[2].trim().split(/\s+/);
+ for(const x of b.matchAll(/HIGH SURF (WARNING|ADVISORY)([^.]*)\.\.\./g))for(const d of['NORTH','SOUTH','EAST','WEST'])if(x[2].includes(d))r.al[d[0]]=x[1];o[k]=r}
+ const im=nwsText.match(/\d{3,4} [AP]M HST \w{3} \w{3} \d+ \d{4}/);o.at=im?im[0]:'';return o}
+let nws=parseNWS();
+const nw=s=>nws[s.i=='B'?(s.k==11?'BE':'BW'):s.i];
+const issued=()=>{const m=nws.at.match(/(\d{3,4}) ([AP]M) HST \w{3} (\w{3} \d+ \d{4})/);return m?Date.parse(m[3]+' 00:00 GMT-1000')/1e3:0};
+const alertOn=(s,t)=>{const a=nw(s)?.al[s.s];return a&&dkey(t)-dkey(issued()+36000*0+3600)<=1&&dkey(t)>=dkey(issued()+3600)?a:null};
+
+function verdict(s,r,t){if(r.hi<s.lo*1.1)return['Too small','',9];const a=alertOn(s,t);if(r.hi>s.hi*1.1)return['Too big','big',6];
+ if(a)return['Experts only','big',5];
+ if(!r.w)return['Size is right','fair',3];const k=rel(s,r.w);
+ if(k=='onshore'&&r.w.v>=13)return['Blown out','',7];if(k=='cross-shore'&&r.w.v>=18)return['Choppy','',4];
+ if(r.hi<2.6&&(k=='offshore'||r.w.v<8))return['Small, clean','fair',2];if(r.p>=11&&(k=='offshore'||r.w.v<8))return['Good','good',0];if(k=='offshore'&&r.p>=8)return['Fair to good','good',1];return['Fair','fair',2]}
+const why=(s,r)=>r.hi<1?'Little or no swell reaching this side':[`${Math.round(r.p)} s swell from ${cmp(r.d)}`,r.w?`wind ${r.w.v} mph ${rel(s,r.w)}`:'no wind forecast yet'].join(', ');
+
+// ---------- drawing ----------
+function wave(hi){const W=$('wave').clientWidth||360,H=210,g=H-26,ft=Math.min(20,150/Math.max(hi,7)),h=Math.max(3,hi*ft),man=6*ft,x=W*.36,c=W*.62,mx=W*.17;
+ $('wave').setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const cap=h>14?`<path d="M${c-h*.62} ${g-h*.72}C${c-h*.55} ${g-h*1.02} ${c-h*.12} ${g-h*1.06} ${c+h*.1} ${g-h}C${c-h*.2} ${g-h*.97} ${c-h*.42} ${g-h*.86} ${c-h*.62} ${g-h*.72}Z" fill="#f3f6ee"/>`:'';
+ $('wave').innerHTML=`<rect y="${g}" width="${W}" height="26" fill="#1f6b67"/>
+ <path d="M${x-10} ${g+1}C${c-h*.15} ${g} ${c-h*.05} ${g-h*.55} ${c+h*.06} ${g-h}C${c+h*.9} ${g-h*.92} ${W-30} ${g-h*.45} ${W} ${g-h*.3}V${g+1}Z" fill="#2f8a86"/>
+ <path d="M${c+h*.25} ${g}C${c+h*.3} ${g-h*.5} ${c+h*.3} ${g-h*.8} ${c+h*.2} ${g-h*.97}M${c+h*.7} ${g}C${c+h*.75} ${g-h*.4} ${c+h*.7} ${g-h*.7} ${c+h*.6} ${g-h*.9}" stroke="#59aaa4" stroke-width="2" fill="none"/>${cap}
+ <g fill="#eab93c"><circle cx="${mx}" cy="${g-man*.92}" r="${man*.08}"/><path d="M${mx-man*.1} ${g-man*.82}h${man*.2}l${-man*.02} ${man*.36}l${man*.02} ${man*.46}h${-man*.08}l${-man*.02} ${-man*.4}l${-man*.02} ${man*.4}h${-man*.08}l${man*.02} ${-man*.46}Z"/></g>
+ <text x="${mx+man*.14+6}" y="${g-man*.45}" fill="#eab93c" font-size="14" font-family="Barlow,sans-serif">6 ft person</text>
+ <path d="M${W-10} ${g}V${g-h}M${W-16} ${g-h}h12" stroke="#eab93c" stroke-width="2"/><path d="M${c+h*.1} ${g-h}H${W-16}" stroke="#eab93c" stroke-dasharray="3 5"/>`}
+
+function render(){
+ $('isl').innerHTML=Object.entries(ISL).map(([k,v])=>`<button data-i="${k}" aria-pressed="${k==isl}">${v}</button>`).join('');
+ const S=SP.filter(s=>s.i==isl),t=T[ti];
+ const R=S.map(s=>{const r=calc(s,ti);return{s,r,v:verdict(s,r,t)}}).sort((a,b)=>a.v[2]-b.v[2]||b.s.c.length-a.s.c.length);
+ if(!R.some(x=>x.s.id==sel))sel=R[0].s.id;const c=R.find(x=>x.s.id==sel),{s,r,v}=c;
+ $('hn').textContent=s.n;$('hs').textContent=`${v[0]}. ${why(s,r)}.`;$('hf').textContent=rng(r);$('hh').textContent=r.hi<1?'':`wave face (about ${Math.max(1,Math.round(r.hi/2))} ft Hawaiian)`;
+ const label=`${s.n}: waves about ${rng(r)} on the face, drawn beside a 6 foot person`;$('wave').setAttribute('aria-label',label);wave(r.hi);
+ const now=Date.now()/1e3;const key=isl+sel+T[0];
+ $('steps').innerHTML=T.map((x,i)=>{const h=+hst(x,{hour:'numeric',hourCycle:'h23'});if(h<5||h>18||x<now-10800&&i!=ti)return'';const q=calc(s,i);return`<button data-t="${i}" aria-pressed="${i==ti}">${esc(hst(x,{weekday:'short'}))} ${esc(hst(x,{hour:'numeric'}))}<b>${rng(q)}</b></button>`}).join('');
+ if(shown!=key){shown=key;$('steps').scrollLeft=0}
+ const lead=Math.max(0,(t-now)/86400),b=bias[s.k];let conf=lead<2?'Higher (next 2 days)':lead<4?'Medium (2 to 4 days out)':'Low (4+ days out)';
+ if(alt){const a=alt[s.k]?.[ti],m=Math.sqrt(D[s.k][ti].reduce((z,q)=>z+q[0]**2,0));if(a&&Math.abs(a-m)/Math.max(a,m)>.25)conf='Low, two wave models disagree'}
+ const nr=nw(s)?.rows[s.s],ni=nr?nr.length-4+(dkey(t)-dkey(issued()+3600))*2+(+hst(t,{hour:'numeric',hourCycle:'h23'})>=12?1:0):-1,off=nr&&ni>=0&&ni<nr.length?nr[ni]:null;const td=(tides[isl]||[]).filter(q=>q[0].slice(0,10)==new Date((t-36000)*1e3).toISOString().slice(0,10)).map(q=>{const[h,m]=q[0].slice(11).split(':');return`${q[2]=='H'?'High':'Low'} ${h%12||12}:${m} ${h<12?'AM':'PM'} (${(+q[1]).toFixed(1)} ft)`});
+ const mu=mult(s.id);
+ $('facts').innerHTML=[['Swell offshore',r.H?`${r.H.toFixed(1)} ft at ${Math.round(r.p)} s from ${cmp(r.d)}`:'None in this window'],['Wind',r.w?`${r.w.v} mph from ${cmp(r.w.d)}, ${rel(s,r.w)}`:'Not available for this time'],['Tide',td.length?td.join('<br>'):'Not available'],['Weather Service, '+SH[s.s].toLowerCase()+' shores',off?`${off} ft faces`:'No forecast for this time'],['Trust',conf],['Correction',(b?b[1]:'No buoy correction on this coast')+(mu!=1?`. Your logs: ×${mu.toFixed(2)}`:'')],['Best size here',`${s.lo}-${s.hi} ft faces`]].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+ $('acts').innerHTML=(s.c.length?s.c.slice(0,3).map(k=>camBtn(k)).join(''):'<span style="align-self:center;font-size:15px">No public cam found for this spot.</span>')+`<a class="btn alt" href="#cams">All ${ISL[isl]} cams</a>`;
+ $('lt').textContent=`${ISL[isl]}, ${hst(t,{weekday:'long',hour:'numeric'})}`;
+ $('list').innerHTML=R.map(x=>`<button class="sp" data-s="${x.s.id}"><span class="n">${esc(x.s.n)}</span><span class="f">${rng(x.r)}</span><span class="v ${x.v[1]}">${x.v[0]}</span><span class="d">${esc(why(x.s,x.r))}${x.s.c.length?` · ${x.s.c.length} cam${x.s.c.length>1?'s':''}`:''}</span></button>`).join('');
+ // warnings
+ const zones=isl=='B'?['BE','BW']:[isl],fresh=dkey(now)-dkey(issued()+3600)<=1,al=[];if(fresh)for(const z of zones)for(const[d,l]of Object.entries(nws[z]?.al||{}))al.push(`High Surf ${l=='WARNING'?'Warning':'Advisory'}: ${SH[d].toLowerCase()} shores${z=='BE'?' (windward side)':z=='BW'?' (Kona side)':''}`);
+ $('warn').classList.toggle('hide',!al.length);$('warnt').textContent=al.join('. ')+'.';
+ $('nws').innerHTML=zones.map(z=>{const q=nws[z];if(!q||!Object.keys(q.rows).length)return'<p>Forecast not available.</p>';const n=Math.max(...Object.values(q.rows).map(x=>x.length));return(zones.length>1?`<p style="margin:8px 0 0"><b>${z=='BE'?'Hilo side':'Kona side'}</b></p>`:'')+`<table><thead><tr><th>Shore</th>${['Day 1 AM','PM','Day 2 AM','PM'].slice(4-n>0?4-n:0).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${Object.entries(q.rows).map(([d,a])=>`<tr><td>${SH[d]}</td>${a.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}).join('')+`<p class="dim" style="margin:8px 0 0">Face heights in feet, issued ${esc(nws.at)}. Forecasters write these for the whole shoreline, so they are a good check on the numbers above.</p>`;
+ const last=T[T.length-1];$('src').textContent=live?`Live. Updated ${hst(now,{hour:'numeric',minute:'2-digit'})} Hawaii time.`:now>last?'This saved forecast has expired. Open the live version for current numbers.':'Saved forecast from Saturday, December 26, 2026. This copy cannot load live data, so it covers December 26 to 30, with wind for the first two days only.';
+ $('ls').innerHTML=S.map(x=>`<option value="${x.id}"${x.id==sel?' selected':''}>${esc(x.n)}</option>`).join('');
+ $('ll').innerHTML=logs.length?logs.slice(-5).reverse().map(l=>`<div>${esc(SP.find(q=>q.id==l.s)?.n||'')}: you saw ${esc(l.o)} ft, app said ${l.p.toFixed(1)} ft <button data-x="${esc(l.t)}" style="background:none;border:0;text-decoration:underline">Remove</button></div>`).join(''):'';
+ cams()}
+const EMB=/zekegamby|github\.io$|^localhost$|^127\./.test(location.hostname);
+const camBtn=k=>`<a class="btn" target="_blank" rel="noopener" href="${CAM[k][3]}">Watch: ${esc(CAM[k][0])}</a>`;
+let camI='';
+function cams(){if(camI==isl)return;camI=isl;const o={free:0,part:1,off:2},L=Object.entries(CAM).filter(([,c])=>c[1]==isl).sort((a,b)=>o[a[1][4]]-o[b[1][4]]||(b[1][5]?1:0)-(a[1][5]?1:0));
+ $('ct').textContent=`${ISL[isl]}: ${L.length} cams`;const no=SP.filter(s=>s.i==isl&&!s.c.length).map(s=>s.n);
+ $('ci').textContent='Free cams are first. Surfline shows a limited free view unless you subscribe.'+(no.length?` I found no public cam for ${no.join(', ')}.`:'');
+ $('cl').innerHTML=L.map(([k,c])=>`<div class="cam"><div><h3>${esc(c[0])}</h3><p class="dim">${esc(c[2])} · <span class="tag ${c[4]=='part'?'pay':c[4]=='off'?'off':''}">${{free:'Free',part:'Limited free view',off:'Offline when checked Dec 26'}[c[4]]}</span></p></div><a class="btn" target="_blank" rel="noopener" href="${c[3]}">Watch</a>${EMB&&c[5]?`<iframe loading="lazy" allowfullscreen allow="fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" title="${esc(c[0])}" src="https://www.youtube.com/embed/${c[5]}?mute=1&playsinline=1"></iframe>`:''}</div>`).join('')}
+
+// ---------- events ----------
+$('isl').onclick=e=>{const b=e.target.closest('[data-i]');if(b){isl=b.dataset.i;put('sc_isl',isl);sel=null;render();loadIsl()}};
+$('steps').onclick=e=>{const b=e.target.closest('[data-t]');if(b){const x=$('steps').scrollLeft;ti=+b.dataset.t;render();$('steps').scrollLeft=x}};
+$('list').onclick=e=>{const b=e.target.closest('[data-s]');if(b){sel=b.dataset.s;render();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+$('lb').onclick=()=>{const o=parseFloat($('lh').value),s=SP.find(x=>x.id==$('ls').value);if(!(o>=0&&o<=60)){$('lm').textContent='Enter a height between 0 and 60 ft.';return}const n=near(),p=calc(s,n).raw;if(Math.abs(T[n]*1e3-Date.now())>144e5){$('lm').textContent='There is no forecast for right now to compare with, so this was not saved.';return}if(p<.5){$('lm').textContent='The app predicts almost no surf here right now, so it has nothing to scale. Not saved.';return}
+ logs.push({s:s.id,o,p,t:Date.now()});const ok=put('sc_logs',logs);$('lh').value='';render();$('lm').textContent=ok?`Saved on this device. ${s.n} is now adjusted by ×${mult(s.id).toFixed(2)}.`:'Applied for now, but this browser blocked saving.'};
+$('ll').onclick=e=>{const b=e.target.closest('[data-x]');if(b){logs=logs.filter(l=>l.t!=b.dataset.x);put('sc_logs',logs);render()}};
+function route(){const h=['cams','proof'].includes(location.hash.slice(1))?location.hash.slice(1):'surf';for(const p of['surf','cams','proof']){$('p-'+p).classList.toggle('hide',p!=h);const a=document.querySelector(`nav a[href="#${p}"]`);p==h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}scrollTo(0,0);if(h=='proof')proof();if(h=='surf')render()}
+addEventListener('hashchange',route);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('p-proof').classList.contains('hide'))proof();else if(!$('p-surf').classList.contains('hide'))render()},150)});
+
+function proof(){$('b1').innerHTML=[['Guessing yesterday\'s height again',1.95],['NOAA wave model, uncorrected',1.2],['With the fixed correction Kauaʻi uses now',.99,1],['With the past week of buoy readings',.71,1]].map(x=>`<div class="bar"><span>${x[0]}</span><i class="${x[2]?'y':''}" style="width:${x[1]/1.95*100}%"></i><b>${x[1].toFixed(2)} ft</b></div>`).join('');
+ const m='JFMAMJJASOND',Hs=[8.04,7.05,6.86,5.51,4.04,3.87,3.84,3.58,4.17,5.18,6.33,7.12],Tp=[13.38,12.9,12.22,11.15,9.8,8.61,7.84,8.11,9.7,11.35,11.8,12.79],O=[18,16,13,9,6,4,3,4,6,10,13,16];
+ const v=$('b2'),W=v.clientWidth||340,g=205,st=W/12,k=175/20,bw=Math.min(18,st*.36);v.setAttribute('viewBox',`0 0 ${W} 250`);
+ v.innerHTML=[...m].map((c,i)=>{const f=face(Hs[i],Tp[i]),x=i*st+st/2;return`<rect x="${x-bw-1}" y="${g-O[i]*k}" width="${bw}" height="${O[i]*k}" fill="#2f8a86"/><rect x="${x+1}" y="${g-f*k}" width="${bw}" height="${f*k}" fill="#eab93c"/><text x="${x}" y="${g+17}" text-anchor="middle" font-size="14" fill="currentColor">${c}</text><text x="${x}" y="${g-Math.max(O[i],f)*k-5}" text-anchor="middle" font-size="13" fill="currentColor">${O[i]}</text>`}).join('')+`<rect x="2" y="234" width="12" height="12" fill="#2f8a86"/><text x="20" y="245" font-size="14" fill="currentColor">Observed (ft)</text><rect x="122" y="234" width="12" height="12" fill="#eab93c"/><text x="140" y="245" font-size="14" fill="currentColor">This app's formula</text>`}
+
+// ---------- live data ----------
+const J=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
+const near=()=>{const n=Date.now()/1e3;let b=0;T.forEach((x,i)=>{if(Math.abs(x-n)<Math.abs(T[b]-n))b=i});return b};
+async function loadWaves(){const la=N.map(n=>n[0]).join(),lo=N.map(n=>n[1]).join(),V=['swell_wave','secondary_swell_wave','wind_wave'],base=`https://marine-api.open-meteo.com/v1/marine?latitude=${la}&longitude=${lo}&length_unit=imperial&timeformat=unixtime&cell_selection=sea`;
+ const r=await J(base+'&models=ncep_gfswave016&forecast_days=7&temporal_resolution=hourly_3&hourly='+V.flatMap(v=>[v+'_height',v+'_period',v+'_direction']).join());
+ if(!Array.isArray(r)||r.length!=N.length)throw Error('waves');const time=r[0].hourly.time;
+ const d=r.map(x=>time.map((_,i)=>V.map(v=>[x.hourly[v+'_height'][i]||0,x.hourly[v+'_period'][i]||0,x.hourly[v+'_direction'][i]||0])));
+ if(!d[0].some(x=>x[0][0]>0))throw Error('empty');T=time;D=d;live=true;ti=near();sel=null;render();
+ J(base+'&models=meteofrance_wave&forecast_days=7&temporal_resolution=hourly_3&hourly=wave_height').then(a=>{alt=a.map(x=>x.hourly.wave_height);render()}).catch(()=>{});
+ loadBuoys()}
+async function loadBuoys(){const B={'202':[0,'Hanalei'],'106':[4,'Waimea'],'098':[7,'Mokapu']};
+ const ids=Object.values(B).map(b=>b[0]),[b,m]=await Promise.all([J('https://erddap.cdip.ucsd.edu/erddap/tabledap/wave_agg.json?'+encodeURI('station_id,time,waveHs&latitude>=21&latitude<=22.6&longitude>=-160&longitude<=-157.6&time>=now-8days&orderByClosest("station_id,time,1day")')),
+  J(`https://marine-api.open-meteo.com/v1/marine?latitude=${ids.map(i=>N[i][0])}&longitude=${ids.map(i=>N[i][1])}&hourly=wave_height&models=ncep_gfswave016&length_unit=metric&timeformat=unixtime&cell_selection=sea&past_days=9&forecast_days=1`)]);
+ const cn=b.table.columnNames,ci=cn.indexOf('station_id'),ct=cn.indexOf('time'),ch=cn.indexOf('waveHs'),nb={0:[1.13,'Raised 13%, from winter 2026 at the Hanalei buoy']};
+ for(const[id,[k,name]]of Object.entries(B)){const mm=m[ids.indexOf(k)].hourly;let o=0,p=0,n=0;for(const r of b.table.rows){if(r[ci]!=id||r[ch]==null)continue;const t=Date.parse(r[ct])/1e3,i=mm.time.findIndex(x=>Math.abs(x-t)<=1800);if(i<0||mm.wave_height[i]==null)continue;o+=r[ch];p+=mm.wave_height[i];n++}
+  if(n>=4&&p>0){const f=Math.min(1.4,Math.max(.7,o/p)),c=Math.round((f-1)*100);nb[k]=[f,`${c>=0?'Raised':'Lowered'} ${Math.abs(c)}%, from the past week at the ${name} buoy`]}}
+ bias=nb;render()}
+async function loadNWS(){const r=await J('https://api.weather.gov/products/types/SRF/locations/HFO/latest'),old=nwsText;nwsText=r.productText;const p=parseNWS();if(p.K||p.O){nws=p;render()}else nwsText=old}
+const got={};
+async function loadIsl(){if(got[isl]||/claude/.test(location.hostname))return;got[isl]=1;const me=isl,y=t=>new Date(t-36e6).toISOString().slice(0,10).replace(/-/g,'');
+ J(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?product=predictions&application=surfcheck&begin_date=${y(Date.now())}&end_date=${y(Date.now()+6048e5)}&datum=MLLW&station=${TIDE[me]}&time_zone=lst_ldt&units=english&interval=hilo&format=json`).then(r=>{if(r.predictions){tides[me]=r.predictions.map(p=>[p.t,+p.v,p.type]);render()}}).catch(()=>{});
+ for(const k of[...new Set(SP.filter(s=>s.i==me).map(s=>s.k))]){try{const c=get('sc_grid',{});let u=c[k];if(!u){u=(await J(`https://api.weather.gov/points/${N[k][2]},${N[k][3]}`)).properties.forecastGridData;c[k]=u;put('sc_grid',c)}
+  if(!/^https:\/\/api\.weather\.gov\//.test(u))continue;const p=(await J(u)).properties,ex=a=>a.values.map(v=>{const[s,d]=v.validTime.split('/'),m=d.match(/P(?:(\d+)D)?(?:T(?:(\d+)H)?)?/),b=Date.parse(s);return[b,b+((+m[1]||0)*24+(+m[2]||0))*36e5,v.value]});windLive[k]={s:ex(p.windSpeed),d:ex(p.windDirection)};render()}catch(e){delete got[isl]}}}
+ti=near();route();
+if(!/claude/.test(location.hostname)){const go=()=>{loadWaves().catch(()=>{});loadNWS().catch(()=>{});loadIsl()};go();setInterval(()=>{for(const k in got)delete got[k];go()},18e5)}
+}
+</script></body></html>
