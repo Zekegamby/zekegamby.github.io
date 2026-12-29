@@ -4,13 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Again Robotics | 3D-printed robotic hands</title>
 <meta name="description" content="Again Robotics uses AI-assisted design and multi-material 3D printing to build and test robotic hands in Wellington, New Zealand.">
-<meta name="theme-color" content="#f6f5f0"><link rel="canonical" href="https://zekegamby.com/">
+<meta name="theme-color" content="#f5f7f7"><link rel="canonical" href="https://zekegamby.com/">
 <meta property="og:type" content="website"><meta property="og:title" content="Again Robotics | 3D-printed robotic hands">
 <meta property="og:description" content="Again Robotics uses AI-assisted design and multi-material 3D printing to build and test robotic hands in Wellington, New Zealand.">
 <meta property="og:url" content="https://zekegamby.com/"><meta property="og:image" content="https://zekegamby.com/assets/again-robotics-hand-poster.jpg">
 <meta property="og:image:alt" content="Again Robotics printed robotic hand with colour-coded fingers, photographed in the studio">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/research.css?v=print-study-1">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/layout.css?v=studio-2">
+<link rel="stylesheet" href="assets/research.css?v=studio-2">
 <link rel="preload" href="assets/again-robotics-hand-poster.jpg" as="image" fetchpriority="high">
+
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -20,7 +23,7 @@
     <nav aria-label="Main navigation">
       <a href="#work">Prototypes</a>
       <a href="#research">Research</a>
-      <a href="motion-lab.html?v=box-study">Motion Studio</a>
+      <a href="motion-lab.html?v=box-study"><span class="full-label">Motion </span>Studio</a>
       <a href="portfolio.html">Portfolio</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -29,14 +32,14 @@
 <main id="main" class="wrap">
   <section class="opening" aria-labelledby="intro-title">
     <div class="intro">
-      <h1 id="intro-title">Printing a<br>robotic hand</h1>
-      <p>We’re building a system that lets AI design its own hardware. We start with a hand in simulation, print it, then test how the fingers move under tension.</p>
-      <a class="text-link" href="motion-lab.html?v=box-study">Try the pinch simulation</a>
+      <h1 id="intro-title">3D-printed<br>robotic hands</h1>
+      <p>We use AI to design the joints and tendon paths. Then we print the hand and compare the curl of each finger with the simulation.</p>
+      <a class="text-link" href="motion-lab.html?v=box-study">Simulate a pinch</a>
     </div>
     <figure id="film">
       <video id="product-film-video" controls muted loop playsinline preload="metadata" poster="assets/again-robotics-hand-poster.jpg" width="1920" height="1080" aria-label="Again Robotics printed hand moving. On-screen text: From simulation to print to moving in 11 hours."><source src="assets/again-robotics-hand-film.mp4?v=2" type="video/mp4"></video>
       <figcaption>
-        <span>From simulation to a moving prototype in 11 hours</span>
+        <span>11 hours from simulation to first movement</span>
         <button id="film-play" type="button" hidden>Play film</button>
       </figcaption>
     </figure>
@@ -44,110 +47,108 @@
 
   <section id="work" aria-labelledby="work-title">
     <div class="work-heading">
-      <h2 id="work-title">Prototype studies</h2>
-      <div class="gallery-filters" role="group" aria-label="Filter prototype studies" hidden>
-        <button type="button" data-filter="all" aria-pressed="true">All <span>10</span></button>
-        <button type="button" data-filter="physical" aria-pressed="false">Prints <span>7</span></button>
-        <button type="button" data-filter="cad" aria-pressed="false">CAD <span>3</span></button>
+      <h2 id="work-title">Prototypes</h2>
+      <div class="gallery-filters" role="group" aria-label="Filter prototypes" hidden>
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="physical" aria-pressed="false">Prints</button>
+        <button type="button" data-filter="cad" aria-pressed="false">CAD</button>
       </div>
     </div>
     <div class="work-grid">
       <figure class="work-item" data-category="physical">
-        <a href="assets/gallery/current-hand-fingers.webp" data-gallery data-title="Tendon anchors" data-caption="The yellow line ties off at the fingertip. Pulling it from the forearm curls the finger.">
-          <img src="assets/gallery/current-hand-fingers.webp" alt="Close-up of translucent purple, green and blue printed fingers with yellow tendon line at the tips" width="1800" height="1200" loading="lazy" decoding="async">
+        <a href="assets/gallery/current-hand-fingers.webp" data-gallery data-title="Tendon anchors" data-caption="The yellow tendons tie off at the fingertips.">
+          <img src="assets/gallery/current-hand-fingers.webp" alt="Close-up of translucent purple, green and blue printed fingers with yellow tendon line at the tips" width="1800" height="1200" loading="eager" decoding="async">
         </a>
-        <figcaption><span class="number">01</span><span><strong>Tendon anchors</strong> The yellow line ties off at the fingertip. Pulling it from the forearm curls the finger.</span></figcaption>
+        <figcaption><strong>Tendon anchors</strong> <span>The yellow tendons tie off at the fingertips.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="physical">
-        <a href="assets/gallery/current-hand-forearm.webp" data-gallery data-title="Forearm assembly" data-caption="The open bays below the wrist house the motors that pull the tendons.">
-          <img src="assets/gallery/current-hand-forearm.webp" alt="Printed robotic hand held open on top of a white forearm with open servo bays, standing on a white table" width="1800" height="1200" loading="lazy" decoding="async">
+        <a href="assets/gallery/current-hand-forearm.webp" data-gallery data-title="Forearm" data-caption="The open bays below the wrist hold the motors.">
+          <img src="assets/gallery/current-hand-forearm.webp" alt="Printed robotic hand held open on top of a white forearm with open servo bays, standing on a white table" width="1800" height="1200" loading="eager" decoding="async">
         </a>
-        <figcaption><span class="number">02</span><span><strong>Forearm assembly</strong> The open bays below the wrist house the motors that pull the tendons.</span></figcaption>
+        <figcaption><strong>Forearm</strong> <span>The open bays below the wrist hold the motors.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="physical">
-        <a href="assets/gallery/current-hand-closed.webp" data-gallery data-title="Closed hand" data-caption="Each digit has its own colour so we can follow individual fingers as the hand closes.">
+        <a href="assets/gallery/current-hand-closed.webp" data-gallery data-title="Closed hand" data-caption="A different colour identifies each finger as it curls.">
           <img src="assets/gallery/current-hand-closed.webp" alt="Printed robotic hand with pink, purple, green, blue and orange digits curled closed, mounted on a white forearm" width="1800" height="1200" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">03</span><span><strong>Closed hand</strong> Each digit has its own colour so we can follow individual fingers as the hand closes.</span></figcaption>
+        <figcaption><strong>Closed hand</strong> <span>A different colour identifies each finger as it curls.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="physical">
-        <a href="assets/gallery/current-hand-bench.webp" data-gallery data-title="Bench setup" data-caption="The forearm holds the hand upright while we test the range of motion.">
+        <a href="assets/gallery/current-hand-bench.webp" data-gallery data-title="Test stand" data-caption="The forearm supports the hand during a curl test.">
           <img src="assets/gallery/current-hand-bench.webp" alt="Printed robotic hand in a closed pose on a white forearm, casting a long shadow across a white table" width="1800" height="1200" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">04</span><span><strong>Bench setup</strong> The forearm holds the hand upright while we test the range of motion.</span></figcaption>
+        <figcaption><strong>Test stand</strong> <span>The forearm supports the hand during a curl test.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="physical">
-        <a href="assets/gallery/early-test-series.webp" data-gallery data-title="Early prints" data-caption="Material samples, joint tests and a single motor-driven finger, laid out in sequence.">
+        <a href="assets/gallery/early-test-series.webp" data-gallery data-title="Early prints" data-caption="Material samples, joints and a motor-driven finger.">
           <img src="assets/gallery/early-test-series.webp" alt="A row of blue material samples and printed finger joints alongside a servo-driven finger" width="1800" height="1200" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">05</span><span><strong>Early prints</strong> Material samples, joint tests and a single motor-driven finger, laid out in sequence.</span></figcaption>
+        <figcaption><strong>Early prints</strong> <span>Material samples, joints and a motor-driven finger.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="physical">
-        <a href="assets/gallery/printed-joint.webp" data-gallery data-title="Printed joint" data-caption="Translucent connections join the rigid blue sections of the finger.">
+        <a href="assets/gallery/printed-joint.webp" data-gallery data-title="Printed joint" data-caption="Flexible material connects the rigid blue segments.">
           <img src="assets/gallery/printed-joint.webp" alt="Close-up of a blue printed joint with translucent connecting elements" width="1800" height="1200" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">06</span><span><strong>Printed joint</strong> Translucent connections join the rigid blue sections of the finger.</span></figcaption>
+        <figcaption><strong>Printed joint</strong> <span>Flexible material connects the rigid blue segments.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="physical">
-        <a href="assets/gallery/skin-test.webp" data-gallery data-title="Flexible skin" data-caption="This early print lets us see where the skin folds as the finger bends.">
+        <a href="assets/gallery/skin-test.webp" data-gallery data-title="Finger skin" data-caption="The outer layer folds as the joint bends.">
           <img src="assets/gallery/skin-test.webp" alt="Close-up of an earlier printed finger and its surrounding flexible skin" width="1800" height="1200" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">07</span><span><strong>Flexible skin</strong> This early print lets us see where the skin folds as the finger bends.</span></figcaption>
+        <figcaption><strong>Finger skin</strong> <span>The outer layer folds as the joint bends.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="cad">
-        <a href="assets/gallery/v14-cad-study.webp" data-gallery data-title="V14 pinch study" data-caption="Two simulated poses show how the thumb approaches the index finger.">
+        <a href="assets/gallery/v14-cad-study.webp" data-gallery data-title="V14" data-caption="The thumb and index finger in open and pinch positions.">
           <img src="assets/gallery/v14-cad-study.webp" alt="V14 CAD study showing clear skin over blue and teal internal structures in two poses" width="1800" height="1350" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">08</span><span><strong>V14 pinch study</strong> Two simulated poses show how the thumb approaches the index finger.</span></figcaption>
+        <figcaption><strong>V14</strong> <span>The thumb and index finger in open and pinch positions.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="cad">
-        <a href="assets/gallery/opposed-digits-cad.webp" data-gallery data-title="OP02 thumb and index" data-caption="A partial palm connects the two digits in this study of the outer shape.">
+        <a href="assets/gallery/opposed-digits-cad.webp" data-gallery data-title="OP02" data-caption="Tendon routes through the thumb and index finger.">
           <img src="assets/gallery/opposed-digits-cad.webp" alt="Dark blue sculpted thumb-and-index CAD model with visible tendon routes" width="1436" height="1800" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">09</span><span><strong>OP02 thumb and index</strong> A partial palm connects the two digits in this study of the outer shape.</span></figcaption>
+        <figcaption><strong>OP02</strong> <span>Tendon routes through the thumb and index finger.</span></figcaption>
       </figure>
       <figure class="work-item" data-category="cad">
-        <a href="assets/gallery/finger-mechanism-cad.webp" data-gallery data-title="V20 finger mechanism" data-caption="The digital model shows how the tendon path runs through the finger segments.">
+        <a href="assets/gallery/finger-mechanism-cad.webp" data-gallery data-title="V20" data-caption="The tendon runs along the inside of the finger.">
           <img src="assets/gallery/finger-mechanism-cad.webp" alt="V20 digital finger model with articulated teal segments, pale joint structures and orange routed features" width="1800" height="881" loading="lazy" decoding="async">
         </a>
-        <figcaption><span class="number">10</span><span><strong>V20 finger mechanism</strong> The digital model shows how the tendon path runs through the finger segments.</span></figcaption>
+        <figcaption><strong>V20</strong> <span>The tendon runs along the inside of the finger.</span></figcaption>
       </figure>
     </div>
   </section>
 
   <section class="research" id="research" aria-labelledby="research-title">
-    <h2 id="research-title">What the print tells us</h2>
+    <h2 id="research-title">Testing the hand</h2>
     <div class="copy">
-      <p>A finger can curl perfectly on screen and still jam on the bench. A tight bend in the tendon path adds friction. A thin wall can split when the line pulls tight.</p>
-      <p>We use AI to explore changes to the joint geometry and tendon routes. On a Stratasys J850, we can print rigid and flexible materials together, placing each material voxel by voxel. That lets us change how a finger bends as well as its shape.</p>
-      <p>We run the physical tests and decide what to change. Our goal is to feed those results back into the simulation so the system can propose a better design for the next print.</p>
+      <p>A finger can curl freely in simulation and jam once we print it. If a tendon turns too sharply, it rubs against the channel. If the wall around that channel is too thin, it can split.</p>
+      <p>We can change the route of the tendon and the stiffness of the surrounding material in the same print. The Stratasys J850 lets us specify where to put rigid and flexible material, down to individual voxels.</p>
+      <p>Today we decide what to change after each test. Our goal is for AI to use the test results to redesign its own hardware.</p>
       <details>
-        <summary>How the hand moves</summary>
-        <p>Motors in the forearm pull tendons attached at the fingertips. The path each tendon takes through the finger determines how much leverage it has at each joint.</p>
-        <p>In Motion Studio, move a 12 mm cube to see how the thumb, index finger and a proposed two-axis wrist line up with its faces. The model checks the position of the pads. Grip strength still needs a physical test.</p>
+        <summary>What does the pinch simulation measure?</summary>
+        <p>Move the 12 mm cube in Motion Studio. The model adjusts the wrist and fingers, then checks how close the thumb and index pads come to opposite faces of the cube. We still need a physical test to measure grip strength.</p>
         <a class="text-link" href="motion-lab.html?v=box-study">Open Motion Studio</a>
       </details>
       <a class="reference" href="https://support.stratasys.com/en/Software/GrabCAD-Print/Tips-Guides-and-FAQs/Guide-to-Voxel-Printing">Stratasys guide to voxel printing</a>
     </div>
   </section>
-
   <section id="about" aria-labelledby="about-title">
-    <h2 id="about-title">Research background</h2>
+    <h2 id="about-title">Again Robotics</h2>
     <div class="copy">
-      <p>This work grew out of Zeke Gamby’s Master of Design Innovation research at Victoria University of Wellington, supervised by Ross Stevens.</p>
-      <a class="text-link" href="portfolio.html">Zeke Gamby’s design portfolio</a>
+      <p>Our work began with Zeke Gamby’s master’s research at Victoria University of Wellington, supervised by Ross Stevens.</p>
+      <a class="text-link" href="portfolio.html">Zeke Gamby’s industrial design portfolio</a>
     </div>
   </section>
 </main>
 <footer id="contact" class="wrap">
   <a class="email" href="mailto:zekegamby@gmail.com">zekegamby@gmail.com</a>
   <div class="foot">
-    <span>Again Robotics, Wellington, New Zealand</span>
-    <a href="https://www.linkedin.com/in/zeke-gamby-300028306/">Zeke on LinkedIn</a>
+    <span>Wellington, New Zealand</span>
+    <a href="https://www.linkedin.com/in/zeke-gamby-300028306/">LinkedIn</a>
     <a href="https://instagram.com/zekesdesigns">Instagram</a>
     <a href="#main">Back to top</a>
   </div>
 </footer>
 <dialog id="image-viewer" aria-labelledby="viewer-title"><div class="viewer-top"><span id="viewer-count" aria-live="polite"></span><button type="button" id="viewer-close" aria-label="Close image viewer">Close ×</button></div><img id="viewer-image" alt="Enlarged selected work"><div class="viewer-bottom"><button type="button" id="viewer-prev" aria-label="Previous image">←</button><div><h2 id="viewer-title"></h2><p id="viewer-caption"></p></div><button type="button" id="viewer-next" aria-label="Next image">→</button></div></dialog>
-<script src="assets/research.js?v=print-study-1" defer></script>
+<script src="assets/research.js?v=studio-2" defer></script>
 </body></html>

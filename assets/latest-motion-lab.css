@@ -1,35 +1,46 @@
-/* Keep the CAD viewer and simulation readouts independent of the portfolio layout. */
-:root{--ink:#20231f;--teal:#245644;--line:#c8c9c1;--paper:#f6f5f0}
-body,body>header{background:var(--paper)}
-body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
-.brand{font-size:clamp(23px,2vw,32px);letter-spacing:-.065em;font-weight:700;line-height:1.1}
-nav a{font-size:14px;color:var(--ink)}
-nav a:hover{text-decoration:underline;text-underline-offset:4px}
-.intro h1{font:400 clamp(34px,3.7vw,56px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.045em}
-.eyebrow,.scope small,.intro p,.hint,.model-card p,.checks p,footer,.section-title span+span,.metric-label,.kinematic,output{color:#525c57}
-.skip{position:fixed;top:-80px;left:16px;z-index:100;background:var(--paper);padding:12px}
-.skip:focus{top:12px}
-footer>a{letter-spacing:0}
-input[type=range]{min-height:20px}
-button,.version,.panel,.mode-switch,.model-card,.alignment,.checks,.kinematic{border-radius:0}
+/* Align the study with the site while keeping the model controls self-contained. */
+body:has(.lab){font-size:14px}
+body>header,body:has(.lab),body:has(.lab) .panel{background:var(--paper)}
+body>header .brand{letter-spacing:-.065em}
+body>header nav a{color:var(--ink);font-size:14px}
+body>header nav button{font-size:14px}
+main#main,body>footer{width:var(--width);max-width:none;padding:0;margin:auto}
+main#main{padding-block:var(--row)}
+.intro{margin:0 0 var(--row);gap:var(--gutter)}
+.intro h1{font:500 var(--sub)/1.1 var(--type);letter-spacing:-.05em;margin:0 0 12px}
+.intro p{font-size:16px;margin:0}
+.eyebrow,.scope small,.intro p,.hint,.model-card p,.checks p,body>footer,.section-title span+span,.metric-label,output{color:var(--muted)}
+.lab{gap:var(--gutter)}
+.lab p{margin:8px 0}
+.panel,.mode-switch,.model-card,.alignment,.checks,.kinematic,button{border-radius:0}
 button{min-height:36px;transition:none}
 button:not(.active,.primary,:hover),.controls,.readings,.checks{background:var(--paper)}
-.controls,.readings,.checks{border-inline:0;border-bottom:0}
-.controls,.readings{padding-inline:4px}
-.controls,.readings{padding-block:16px}
+.primary{color:var(--paper)}
+.controls,.readings,.checks{border-inline:0;border-bottom:0;padding:16px 0 0}
 .mode-switch button.active,.presets button.active,.view-buttons button.active{box-shadow:none;color:var(--paper);background:var(--ink);border-color:var(--ink)}
-.model-card{padding:14px 0 0;background:transparent;border:0;border-top:1px solid var(--line)}
-.model-card p,.hint,.checks p{font-size:12px}
-.version,.kinematic{background:none;color:var(--ink);border:0}
-.version{font-weight:500;letter-spacing:.05em}
+.model-card{padding:16px 0 0;background:transparent;border:0;border-top:1px solid var(--line)}
+.model-card p,.hint,.checks p,.legend span,.scope small{font-size:12px}
+.model-card a,.checks a,body>footer a{color:var(--accent);text-decoration:underline}
+.lab .section-title,.scene-head .eyebrow,.metric-label{font-size:13px;letter-spacing:0}
+.scene-head{padding:16px;height:auto}
+.scene-footer{flex-wrap:wrap;gap:8px 16px}
+.lab .section-title{margin-bottom:16px}
+.legend{gap:8px;max-width:calc(100% - 168px)}
+.legend span{font-size:10px}
+.checks{margin-top:var(--gutter);overflow-x:auto}
+.checks summary{font-size:16px}
+.checks h2{font-size:20px;margin-bottom:16px}
+.checks p{margin:12px 0}
+input[type=range]{min-height:20px}
+body>footer{border-top:1px solid var(--line);padding-block:var(--stack);font-size:12px;letter-spacing:0}
 .noscript-note{max-width:900px;margin:20px auto;padding:20px}
+@media(max-width:800px){
+  body>header nav a{display:inline;font-size:13px}
+  body>header nav button{font-size:12px}
+  .intro p{max-width:none;font-size:15px}
+}
 @media(max-width:720px){
-  header{height:auto;min-height:80px;flex-wrap:wrap;gap:10px;padding:16px 15px}
-  nav{flex-wrap:wrap;justify-content:space-between;width:100%;gap:6px}
-  nav a{display:inline;font-size:13px}
-  nav .version{display:none}
-  nav button{font-size:12px}
   #viewport{height:420px}
-  .legend{max-width:48%;flex-wrap:wrap}
-  .checks{padding-inline:0;overflow-x:auto}
+  body>header nav{padding-bottom:8px}
+  body>footer span{margin-top:12px}
 }

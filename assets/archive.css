@@ -1,0 +1,65 @@
+/* Portfolio index and the five case studies */
+.hero-main,.project-title-row,.featured-project,.project-grid,.story-section,.gallery{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--row) var(--gutter)
+}
+.hero-main,.project-title-row{align-items:center;padding-block:var(--section)}
+.hero-copy,.project-intro,.project-copy p,.story-section p{
+  max-width:55ch;font-size:clamp(17px,1.4vw,21px);line-height:1.5;letter-spacing:-.015em
+}
+.hero-copy .text-link,.story-section .text-link,.project-copy .text-link{margin-top:var(--stack)}
+.section-heading,.next-project{padding-block:var(--row);border-top:1px solid var(--line)}
+.featured-project{align-items:center;margin-bottom:var(--row)}
+.prototype-pair,.prototype-hero{display:grid;grid-template-columns:1346fr 2157fr;align-items:start}
+.prototype-pair{gap:8px}
+.project-copy h3,.work-title h3,.video-block h3{font-size:clamp(24px,2.25vw,36px);font-weight:500;letter-spacing:-.045em;line-height:1.16}
+.project-copy h3{margin:8px 0 16px}
+.project-copy .project-kind,.index-number,.work-title span,.meta dt,.eyebrow,.back-link{font-size:14px;color:var(--muted);letter-spacing:0}
+.project-copy .project-kind{margin-top:8px}
+.project-grid{margin-bottom:var(--section)}
+.project-image,.project-grid a,.image-link{display:block}
+.project-grid a:hover{text-decoration:none}
+.project-grid a:hover h3{text-decoration:underline;text-decoration-thickness:1px}
+.work-title,.next-project,figcaption,.viewer-top,.viewer-controls{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.work-title{margin-top:16px}
+.work-item p{margin-top:8px;color:var(--muted)}
+.back-link{display:inline-block;padding-top:var(--stack)}
+.project-title-row{padding-block:var(--row)}
+.project-title-row h1{font-size:clamp(40px,5.1vw,80px);overflow-wrap:anywhere}
+.meta{display:flex;gap:16px var(--row);flex-wrap:wrap;margin:0;border-top:1px solid var(--line);padding-block:var(--stack)}
+.meta dd{margin:4px 0 0}
+.image-link{cursor:zoom-in}
+figcaption,.video-block p{font-size:14px;color:var(--muted);margin-top:12px}
+.expand-hint{white-space:nowrap}
+.project-body{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--section);padding-block:var(--section)}
+.gallery .wide{grid-column:1/-1}
+.gallery:not(.prototype-hero) .portrait img{aspect-ratio:1/1;object-fit:contain}
+.gallery:has([href$="grabber-held.webp"]){grid-template-columns:4fr 9fr}
+.gallery:has([href$="grabber-held.webp"]) .portrait img{aspect-ratio:auto}
+.video-block h3{margin-bottom:16px}
+.video-block video{max-height:80vh}
+.video-block a{text-decoration:underline}
+.next-project{align-items:center}
+.next-project .eyebrow{margin-bottom:8px}
+.big-arrow{font-size:32px}
+.image-viewer{box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;border:none;margin:0;padding:16px var(--edge);background:var(--paper);color:var(--ink)}
+.image-viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:center;gap:16px}
+.image-viewer::backdrop{background:var(--paper)}
+.viewer-image{object-fit:contain;height:100%;background:none;min-height:0}
+.viewer-top,.viewer-controls{align-items:center;font-size:14px}
+.viewer-controls{justify-content:center}
+.viewer-caption{text-align:center;font-size:14px;color:var(--muted)}
+.image-viewer button{min-width:44px;min-height:44px;background:transparent;border:0}
+@media(max-width:800px){
+  .hero-main,.project-title-row,.story-section{grid-template-columns:minmax(0,1fr);row-gap:var(--stack)}
+  .hero-copy,.project-intro{max-width:60ch}
+  .expand-hint{display:none}
+  .featured-project{grid-template-columns:1fr;row-gap:var(--stack)}
+  .meta{gap:16px 24px}
+}
+@media(max-width:640px){
+  .project-grid,.gallery,.gallery:has([href$="grabber-held.webp"]){grid-template-columns:minmax(0,1fr)}
+  .project-title-row h1{font-size:var(--title)}
+  .gallery:not(.prototype-hero) .portrait img{aspect-ratio:auto}
+  .project-body{gap:var(--row)}
+}
+@media print{.next-project,.expand-hint{display:none}.story-section,figure{break-inside:avoid}}

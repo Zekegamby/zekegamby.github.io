@@ -1,0 +1,75 @@
+/* Shared page geometry. Keep navigation, images and text on the same edges. */
+:root{
+  --paper:#f5f7f7;--ink:#121e21;--muted:#4c5b5e;--line:#c6cfd0;--accent:#006267;
+  --edge:clamp(24px,4vw,80px);--width:min(1504px,100% - 2 * var(--edge));
+  --section:56px;--gutter:32px;--stack:24px;--row:40px;
+  --type:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --title:clamp(48px,5.7vw,92px);--sub:clamp(30px,2.8vw,44px);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--type);-webkit-font-smoothing:antialiased}
+body.viewer-open{overflow:hidden}
+.wrap{width:var(--width);margin-inline:auto}
+a{color:inherit;text-decoration:none}
+a,button,summary{text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover,summary:hover,button:hover,a[aria-current="page"],.text-link,.reference,#film-play{ text-decoration-line:underline }
+button{font:inherit;cursor:pointer;color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+::selection{background:#b9dfe3;color:#121e21}
+.skip{position:fixed;top:-96px;left:var(--edge);z-index:100;padding:12px;background:var(--ink);color:var(--paper)}
+.skip:focus{top:8px}
+.site-header{position:sticky;top:0;z-index:10;background:var(--paper)}
+.mast,.header-inner,body>header:not(.site-header){
+  display:flex;align-items:center;justify-content:space-between;gap:var(--gutter);
+  height:auto;min-height:80px;padding:0;border-bottom:1px solid var(--ink)
+}
+body>header:not(.site-header){width:var(--width);margin:auto}
+.wordmark,body>header .brand{font:700 26px/1 var(--type);letter-spacing:-.065em;white-space:nowrap}
+.wordmark:hover,.brand:hover{text-decoration:none}
+.site-header nav,body>header>nav{display:flex;align-items:center;gap:var(--gutter);font-size:14px}
+.site-header nav a,body>header>nav a{display:block;padding-block:12px;line-height:20px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{text-wrap:balance}
+h1{font-size:var(--title);line-height:1.01;font-weight:500;letter-spacing:-.065em}
+h2{font-size:var(--sub);line-height:1.12;font-weight:500;letter-spacing:-.05em}
+p{text-wrap:pretty}
+.text-link,.reference{display:inline-block;font:500 15px/24px var(--type);letter-spacing:0}
+.text-link:hover,.reference:hover,#film-play:hover{color:var(--accent)}
+img,video{display:block;width:100%;height:auto;max-width:100%;background:#e5eaea}
+#contact{margin-inline:auto;width:var(--width);border-top:1px solid var(--ink);padding-block:var(--row)}
+#contact .wrap{width:100%}
+#contact .foot,.contact-main,.footer-row,.contact-links{display:flex;align-items:baseline;gap:var(--gutter);flex-wrap:wrap}
+.contact-main,.footer-row{justify-content:space-between}
+#contact .foot,.footer-row{margin-top:var(--stack);color:var(--muted);font-size:14px;row-gap:8px}
+.foot span{margin-right:auto}
+.email,.contact-main h2{display:inline-block;font-size:var(--sub);font-weight:500;line-height:1.12;letter-spacing:-.05em}
+.contact-links{font-size:15px}
+.contact-links a{text-decoration:underline}
+.contact-main .eyebrow{display:none}
+@media(max-width:1100px){
+  :root{--section:40px;--gutter:24px;--row:32px}
+}
+@media(max-width:800px){
+  :root{--section:32px;--gutter:16px;--stack:16px;--row:32px;--title:clamp(44px,9.5vw,64px)}
+  html{scroll-padding-top:16px}
+  .site-header{position:static}
+  .mast,.header-inner,body>header:not(.site-header){flex-direction:column;align-items:flex-start;gap:8px;padding-top:16px}
+  .wordmark,body>header .brand{font-size:24px}
+  .site-header nav,body>header>nav{width:100%;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+  .foot span{width:100%}
+  .footer-row,.contact-main{flex-direction:column;gap:12px}
+  .contact-links{gap:8px 24px}
+  .email{font-size:clamp(23px,7vw,36px)}
+}
+@media(max-width:520px){
+  :root{--edge:20px}
+  .site-header nav{font-size:13px;column-gap:8px}
+  .full-label{display:none}
+  #contact .foot{font-size:13px;gap:12px 20px}
+}
+@media(max-width:374px){
+  :root{--edge:16px;--title:40px}
+  .site-header nav{font-size:12px;column-gap:6px}
+}
+@media print{.site-header,.skip,dialog,#contact{display:none!important}body{background:white;color:black}}
