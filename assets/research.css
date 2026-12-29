@@ -1,3 +1,5 @@
+/* Filtering removes rows above the next visible photo. Keep the controls in place. */
+html{overflow-anchor:none}
 [hidden]{display:none!important}
 button{background:transparent;padding:0;border:none}
 .opening,.work-grid,.research,#about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter)}

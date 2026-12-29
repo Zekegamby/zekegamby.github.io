@@ -25,14 +25,14 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{o
   height:auto;min-height:80px;padding:0;border-bottom:1px solid var(--ink)
 }
 body>header:not(.site-header){width:var(--width);margin:auto}
-.wordmark,body>header .brand{font:700 26px/1 var(--type);letter-spacing:-.065em;white-space:nowrap}
+.wordmark,body>header .brand{font:700 26px/1 var(--type);letter-spacing:-.055em;white-space:nowrap}
 .wordmark:hover,.brand:hover{text-decoration:none}
 .site-header nav,body>header>nav{display:flex;align-items:center;gap:var(--gutter);font-size:14px}
 .site-header nav a,body>header>nav a{display:block;padding-block:12px;line-height:20px}
 h1,h2,h3,p,figure{margin:0}
 h1,h2,h3{text-wrap:balance}
-h1{font-size:var(--title);line-height:1.01;font-weight:500;letter-spacing:-.065em}
-h2{font-size:var(--sub);line-height:1.12;font-weight:500;letter-spacing:-.05em}
+h1{font-size:var(--title);line-height:1.01;font-weight:500;letter-spacing:-.055em}
+h2{font-size:var(--sub);line-height:1.12;font-weight:500;letter-spacing:-.04em}
 p{text-wrap:pretty}
 .text-link,.reference{display:inline-block;font:500 15px/24px var(--type);letter-spacing:0}
 .text-link:hover,.reference:hover,#film-play:hover{color:var(--accent)}
@@ -43,7 +43,7 @@ img,video{display:block;width:100%;height:auto;max-width:100%;background:#e5eaea
 .contact-main,.footer-row{justify-content:space-between}
 #contact .foot,.footer-row{margin-top:var(--stack);color:var(--muted);font-size:14px;row-gap:8px}
 .foot span{margin-right:auto}
-.email,.contact-main h2{display:inline-block;font-size:var(--sub);font-weight:500;line-height:1.12;letter-spacing:-.05em}
+.email,.contact-main h2{display:inline-block;font-size:var(--sub);font-weight:500;line-height:1.12;letter-spacing:-.04em}
 .contact-links{font-size:15px}
 .contact-links a{text-decoration:underline}
 .contact-main .eyebrow{display:none}
