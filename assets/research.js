@@ -2,22 +2,19 @@
   const film = document.getElementById('product-film-video');
   if (film) {
     const play = document.getElementById('film-play');
-    const sound = document.getElementById('film-sound');
+    film.controls = false;
+    play.hidden = false;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let manualPause = reduced.matches;
     const sync = () => {
-      play.textContent = film.paused ? 'Play' : 'Pause';
+      play.textContent = film.paused ? 'Play film' : 'Pause film';
       play.setAttribute('aria-label', film.paused ? 'Play film' : 'Pause film');
-      if (!sound) return;
-      sound.textContent = film.muted ? 'Sound off' : 'Sound on';
-      sound.setAttribute('aria-label', film.muted ? 'Turn sound on' : 'Turn sound off');
     };
     const start = () => film.play().catch(sync);
     film.muted = true;
     if (reduced.matches) { film.autoplay = false; film.pause(); } else start();
     play.addEventListener('click', () => { manualPause = !film.paused; film.paused ? start() : film.pause(); });
-    sound?.addEventListener('click', () => { film.muted = !film.muted; sync(); });
-    ['play','pause','volumechange'].forEach(event => film.addEventListener(event, sync));
+    ['play','pause'].forEach(event => film.addEventListener(event, sync));
     new IntersectionObserver(entries => {
       if (entries[0].isIntersecting && !manualPause && !document.hidden) start();
       else film.pause();
@@ -30,6 +27,7 @@
     sync();
   }
 
+  document.querySelector('.gallery-filters').hidden = false;
   const filters = [...document.querySelectorAll('[data-filter]')];
   const items = [...document.querySelectorAll('[data-category]')];
   filters.forEach(button => button.addEventListener('click', () => {

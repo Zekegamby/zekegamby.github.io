@@ -1,2 +1,35 @@
-/* Portfolio framing; study controls and kinematics retain the reviewed version. */
-:root{--ink:#22344b;--teal:#315c75;--line:#dcdeda}body{background:#f5f4f0}body>header{background:#f5f4f0}.brand{font-size:20px;letter-spacing:-.04em;font-weight:600}.brand small{font-size:8px;letter-spacing:.12em}.intro h1{font-weight:500}.skip{position:fixed;top:-80px;left:16px;z-index:100;background:white;padding:12px}.skip:focus{top:12px}.noscript-note{max-width:900px;margin:20px auto;padding:20px}footer>a{letter-spacing:0}input[type=range]{min-height:20px}button{min-height:36px}@media(max-width:720px){header{height:auto;min-height:80px;flex-wrap:wrap;gap:10px;padding:14px 15px}.brand{font-size:19px}nav{flex-wrap:wrap}nav a{display:inline;font-size:11px}nav .version{display:none}nav button{font-size:11px}#viewport{height:420px}}
+/* Keep the CAD viewer and simulation readouts independent of the portfolio layout. */
+:root{--ink:#20231f;--teal:#245644;--line:#c8c9c1;--paper:#f6f5f0}
+body,body>header{background:var(--paper)}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.brand{font-size:clamp(23px,2vw,32px);letter-spacing:-.065em;font-weight:700;line-height:1.1}
+nav a{font-size:14px;color:var(--ink)}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.intro h1{font:400 clamp(34px,3.7vw,56px)/1.05 Georgia,"Times New Roman",serif;letter-spacing:-.045em}
+.eyebrow,.scope small,.intro p,.hint,.model-card p,.checks p,footer,.section-title span+span,.metric-label,.kinematic,output{color:#525c57}
+.skip{position:fixed;top:-80px;left:16px;z-index:100;background:var(--paper);padding:12px}
+.skip:focus{top:12px}
+footer>a{letter-spacing:0}
+input[type=range]{min-height:20px}
+button,.version,.panel,.mode-switch,.model-card,.alignment,.checks,.kinematic{border-radius:0}
+button{min-height:36px;transition:none}
+button:not(.active,.primary,:hover),.controls,.readings,.checks{background:var(--paper)}
+.controls,.readings,.checks{border-inline:0;border-bottom:0}
+.controls,.readings{padding-inline:4px}
+.controls,.readings{padding-block:16px}
+.mode-switch button.active,.presets button.active,.view-buttons button.active{box-shadow:none;color:var(--paper);background:var(--ink);border-color:var(--ink)}
+.model-card{padding:14px 0 0;background:transparent;border:0;border-top:1px solid var(--line)}
+.model-card p,.hint,.checks p{font-size:12px}
+.version,.kinematic{background:none;color:var(--ink);border:0}
+.version{font-weight:500;letter-spacing:.05em}
+.noscript-note{max-width:900px;margin:20px auto;padding:20px}
+@media(max-width:720px){
+  header{height:auto;min-height:80px;flex-wrap:wrap;gap:10px;padding:16px 15px}
+  nav{flex-wrap:wrap;justify-content:space-between;width:100%;gap:6px}
+  nav a{display:inline;font-size:13px}
+  nav .version{display:none}
+  nav button{font-size:12px}
+  #viewport{height:420px}
+  .legend{max-width:48%;flex-wrap:wrap}
+  .checks{padding-inline:0;overflow-x:auto}
+}
